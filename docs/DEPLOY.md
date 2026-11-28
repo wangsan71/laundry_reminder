@@ -1,7 +1,19 @@
 # 部署說明書 — Cloudflare 免費方案（目標一）
 
 > 本文件供部署代理（如 Grok Bot）逐步執行。說明為繁中，命令為英文單行，可直接複製執行。
-> 前置需求：Node.js ≥ 20、一個 Cloudflare 免費帳號（已加入瀏覽器或可收授權連結）、一個已買好並已將 Nameserver 指向 Cloudflare 的域名。
+> 前置需求：Node.js ≥ 20、一個 Cloudflare 免費帳號（已加入瀏覽器或可收授權連結）。
+
+## 兩種模式，先讀這裡
+
+- **模式 A：快速試用（目前採用）**——不買域名，直接用免費 `*.workers.dev` 網址。
+  執行第 0～7 節即可，**跳過第 8 節（綁域名）**。第 4 節 `APP_BASE_URL` 先留空，
+  第一次 `npm run deploy:worker` 後 wrangler 會輸出實際網址
+  `https://laundry-reminder.<你的子域>.workers.dev`，把它填入：
+  `npx wrangler secret put APP_BASE_URL` 後再跑一次 `npm run deploy:worker`。
+  第 5 節 Turnstile 試用期可先跳過（`CAPTCHA_PROVIDER` 填 `none`）。
+  **注意：workers.dev 在中國大陸不可達**，試用請用海外網路/代理；正式給大陸使用者前必須切換模式 B。
+- **模式 B：正式上線**——自備域名（Nameserver 指向 Cloudflare），完整執行第 0～9 節，
+  Turnstile 與 DirectMail 建議都啟用。
 
 ## 0. 取得程式碼
 

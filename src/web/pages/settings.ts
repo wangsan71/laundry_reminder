@@ -1,7 +1,7 @@
 import { api } from "../api.js";
 import { state } from "../state.js";
 import { getLang, setLang, t } from "../i18n.js";
-import { esc, errorText } from "../utils.js";
+import { esc, errorText, icon } from "../utils.js";
 import { disablePush, enablePush, getState } from "../push.js";
 import type { Lang } from "../../../shared/types.js";
 
@@ -10,7 +10,7 @@ export async function renderSettings(app: HTMLElement, rerender: () => void): Pr
   const ps = await getState();
   app.innerHTML = `
     <div class="card">
-      <h2>${esc(t("navSettings"))}</h2>
+      <h2>${icon("sliders")}${esc(t("navSettings"))}</h2>
       <div class="switch-row">
         <span>${esc(t("allowQr"))}</span>
         <label class="switch"><input type="checkbox" id="allow" ${me.remindersEnabled ? "checked" : ""} /><span class="slider"></span></label>
@@ -27,7 +27,14 @@ export async function renderSettings(app: HTMLElement, rerender: () => void): Pr
       <p class="muted" id="pushmsg"></p>
     </div>
     <div class="card">
-      <h3>${esc(t("nickname"))} / ${esc(t("emailOptional"))}</h3>
+      <div class="profile-head">
+        <span class="avatar">${esc(me.nickname.slice(0, 1).toUpperCase())}</span>
+        <div>
+          <div class="title">${esc(me.nickname)}</div>
+          <div class="muted">@${esc(me.username)}</div>
+        </div>
+      </div>
+      <h3>${esc(t("profile"))}</h3>
       <input id="nick" value="${esc(me.nickname)}" maxlength="24" />
       <input id="email" style="margin-top:10px" type="email" placeholder="${esc(t("emailOptional"))}" value="${esc(me.email ?? "")}" />
       <label>${esc(t("langLabel"))}</label>

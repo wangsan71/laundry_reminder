@@ -30,7 +30,7 @@ html, body, div, span, p, h1, h2, h3, header, nav, form, label, table, tr, td, t
 html, body { margin: 0; padding: 0; }
 body {
   font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
-  background: var(--bg);
+  background: radial-gradient(1100px 380px at 50% -120px, #e4f2f4, var(--bg)) fixed;
   color: var(--text);
   min-height: 100vh;
   padding-block-end: env(safe-area-inset-bottom);
@@ -55,9 +55,49 @@ header.app nav a.active, header.app nav a:hover { color: var(--cyan); font-weigh
   background: var(--card); border-radius: var(--radius);
   padding: 18px; margin-block-end: 14px;
   box-shadow: 0 1px 3px rgb(75 104 88 / 0.12);
-  & h2 { margin: 0 0 12px; font-size: 16px; }
+  & h2 { margin: 0 0 12px; font-size: 16px; display: flex; align-items: center; gap: 8px; }
   & h3 { margin: 16px 0 8px; font-size: 14px; color: var(--muted); font-weight: 600; }
 }
+.icon { flex: none; vertical-align: -3px; }
+.card-head .icon { margin-inline-end: 2px; }
+
+.page-hero { margin-block: 4px 16px; }
+.page-hero h1 { font-size: 22px; margin: 0 0 4px; }
+.page-hero p { margin: 0; }
+
+.auth-brand { text-align: center; margin-block: 28px 18px; }
+.auth-brand .logo {
+  width: 64px; height: 64px; border-radius: 18px;
+  background: var(--primary); color: var(--primary-ink);
+  display: inline-flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 14px rgb(70 172 194 / 0.35);
+}
+.auth-brand h1 { font-size: 22px; margin: 12px 0 4px; }
+.auth-brand p { margin: 0; }
+
+.avatar {
+  width: 44px; height: 44px; border-radius: 50%; flex: none;
+  background: var(--info-bg); color: var(--cyan);
+  display: inline-flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 18px;
+}
+.avatar.big { width: 64px; height: 64px; font-size: 26px; margin-block-end: 8px; }
+.profile-head { display: flex; gap: 12px; align-items: center; }
+.profile-head .title { font-weight: 700; font-size: 16px; }
+
+.empty-state { text-align: center; padding: 14px 0; color: var(--muted); }
+.empty-state .icon { opacity: .45; }
+.empty-state p { margin: 8px 0 0; font-size: 13px; }
+
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-block: 12px; }
+.step {
+  background: var(--info-bg); border-radius: 10px; padding: 10px 8px;
+  font-size: 12px; text-align: center; color: var(--info-ink);
+}
+.step b { display: block; font-size: 16px; color: var(--cyan); margin-block-end: 2px; }
+.step span { display: block; margin-block-start: 2px; opacity: .85; }
+
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-inline-end: 6px; }
 .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .card-head h2 { margin: 0 0 12px; }
 
@@ -125,7 +165,7 @@ header.app nav a.active, header.app nav a:hover { color: var(--cyan); font-weigh
 }
 .mode:has(:focus-visible) { outline: 2px solid var(--cyan); outline-offset: 2px; }
 
-input[type="text"], input[type="password"], input[type="email"], input[type="number"], select {
+input:where(:not([type]), [type="text"], [type="password"], [type="email"], [type="number"], [type="search"]), select {
   width: 100%; padding: 12px; border: 1px solid var(--line); border-radius: 10px;
   font-size: 15px; background: var(--card); color: var(--text);
 }

@@ -1,7 +1,7 @@
 import { api } from "../api.js";
 import { state } from "../state.js";
 import { t } from "../i18n.js";
-import { esc, errorText, strengthOf } from "../utils.js";
+import { esc, errorText, icon, strengthOf } from "../utils.js";
 import { solveCaptcha } from "../captcha.js";
 
 export const renderLogin = form("login", false);
@@ -10,14 +10,19 @@ export const renderRegister = form("register", true);
 function form(mode: "login" | "register", withExtra: boolean) {
   return async (app: HTMLElement, go: (hash: string) => void): Promise<void> => {
     app.innerHTML = `
+      <div class="auth-brand">
+        <span class="logo">${icon("washer", 34)}</span>
+        <h1>${esc(t("appName"))}</h1>
+        <p class="muted">${esc(t("slogan"))}</p>
+      </div>
       <div class="card">
         <h2>${esc(mode === "login" ? t("login") : t("register"))}</h2>
         <form id="f">
           <label>${esc(t("username"))}</label>
-          <input name="username" autocomplete="username" required />
+          <input name="username" type="text" autocomplete="username" required />
           ${withExtra ? `
           <label>${esc(t("nickname"))}</label>
-          <input name="nickname" required />
+          <input name="nickname" type="text" required />
           <label>${esc(t("emailOptional"))}</label>
           <input name="email" type="email" autocomplete="email" />
           ` : ""}

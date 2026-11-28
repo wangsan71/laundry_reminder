@@ -1,7 +1,7 @@
 import { api } from "../api.js";
 import { state } from "../state.js";
 import { t, tf } from "../i18n.js";
-import { esc, errorText, fmtRemaining } from "../utils.js";
+import { esc, errorText, fmtRemaining, icon } from "../utils.js";
 import { downloadQrPng } from "./qr.js";
 import type { ActiveReminder } from "../../../shared/types.js";
 
@@ -18,8 +18,12 @@ export async function renderHome(app: HTMLElement, go: (hash: string) => void): 
   const repeatMin = me.qrIntervalMin ?? 5;
 
   app.innerHTML = `
+    <div class="page-hero">
+      <h1>${esc(tf("greeting", me.nickname))}</h1>
+      <p class="muted">${esc(t("heroSub"))}</p>
+    </div>
     <div class="card">
-      <h2>${esc(t("countdownCard"))}</h2>
+      <h2>${icon("clock")}${esc(t("countdownCard"))}</h2>
       <p class="muted">${esc(t("countdownDesc"))}</p>
       <div class="chips" id="once-chips"></div>
       <div class="btn-row">
@@ -28,7 +32,7 @@ export async function renderHome(app: HTMLElement, go: (hash: string) => void): 
       </div>
     </div>
     <div class="card">
-      <h2>${esc(t("qrModeTitle"))}</h2>
+      <h2>${icon("qr")}${esc(t("qrModeTitle"))}</h2>
       <p class="muted">${esc(t("qrModeDesc"))}</p>
       <div class="mode-group" role="radiogroup" aria-label="${esc(t("qrModeTitle"))}">
         <label class="mode"><input type="radio" name="qrmode" value="once" class="vh" ${me.qrMode === "once" ? "checked" : ""} /><span>${esc(t("qrModeOnce"))}</span></label>
@@ -46,8 +50,8 @@ export async function renderHome(app: HTMLElement, go: (hash: string) => void): 
     </div>
     <div class="card">
       <div class="card-head">
-        <h2>${esc(t("activeReminders"))}</h2>
-        <button class="btn ghost small" id="dl-qr">${esc(t("downloadQr"))}</button>
+        <h2>${icon("bell")}${esc(t("activeReminders"))}</h2>
+        <button class="btn ghost small" id="dl-qr">${icon("download", 14)}${esc(t("downloadQr"))}</button>
       </div>
       <div id="active"><p class="muted">${esc(t("loading"))}</p></div>
     </div>`;
@@ -119,7 +123,7 @@ async function refreshActive(app: HTMLElement): Promise<void> {
   const box = app.querySelector("#active");
   if (!box) return;
   if (!r.ok || r.data.reminders.length === 0) {
-    box.innerHTML = `<p class="muted">${esc(t("noActive"))}</p>`;
+    box.innerHTML = `<div class="empty-state">${icon("washer", 40)}<p>${esc(t("noActive"))}</p></div>`;
     return;
   }
   box.innerHTML = r.data.reminders.map((m) => {

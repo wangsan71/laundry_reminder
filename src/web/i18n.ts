@@ -2,6 +2,16 @@ export type Lang = "zh-CN" | "en";
 
 export const zh = {
   appName: "取衣提醒",
+  slogan: "取衣这件事，不再忘记",
+  heroSub: "设个倒数，或让别人扫码提醒你",
+  greeting: (n: string) => `嗨，${n}`,
+  qrStep1: "贴",
+  qrStep1d: "把二维码贴在洗衣机上",
+  qrStep2: "扫",
+  qrStep2d: "任何人扫码按下提醒",
+  qrStep3: "收",
+  qrStep3d: "你的手机立刻收到通知",
+  profile: "个人资料",
   navHome: "首页",
   navQr: "二维码",
   navHistory: "记录",
@@ -132,6 +142,16 @@ export const zh = {
 
 export const en: Dict = {
   appName: "Laundry Reminder",
+  slogan: "Never forget your laundry",
+  heroSub: "Set a countdown, or let others remind you by scan",
+  greeting: (n: string) => `Hi, ${n}`,
+  qrStep1: "Stick",
+  qrStep1d: "Put the QR on the washer",
+  qrStep2: "Scan",
+  qrStep2d: "Anyone scans and taps remind",
+  qrStep3: "Get",
+  qrStep3d: "Your phone is notified instantly",
+  profile: "Profile",
   navHome: "Home",
   navQr: "QR Code",
   navHistory: "History",
@@ -282,7 +302,7 @@ export function t(key: keyof Dict): string {
   return typeof v === "function" ? "" : v;
 }
 
-export function tf(key: "repeatFired" | "scanBtn" | "scanDoneMore" | "minutesLater" | "hoursLater", arg: number | string): string {
+export function tf(key: "repeatFired" | "scanBtn" | "scanDoneMore" | "minutesLater" | "hoursLater" | "greeting", arg: number | string): string {
   const fn = dicts[current][key] as (a: never) => string;
   return fn(arg as never);
 }

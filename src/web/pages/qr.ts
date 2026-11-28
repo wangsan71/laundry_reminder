@@ -2,7 +2,7 @@ import QRCode from "qrcode";
 import { api } from "../api.js";
 import { state } from "../state.js";
 import { t } from "../i18n.js";
-import { esc } from "../utils.js";
+import { esc, icon } from "../utils.js";
 
 /** Render a print-size PNG and trigger a browser download. */
 export async function downloadQrPng(pid: string): Promise<void> {
@@ -21,8 +21,13 @@ export async function renderQr(app: HTMLElement): Promise<void> {
   const url = `${location.origin}/#/scan/${pid}`;
   app.innerHTML = `
     <div class="card qr-box">
-      <h2>${esc(t("qrTitle"))}</h2>
+      <h2>${icon("qr")}${esc(t("qrTitle"))}</h2>
       <p class="muted">${esc(t("qrDesc"))}</p>
+      <div class="steps">
+        <div class="step"><b>1</b>${esc(t("qrStep1"))}<br /><span>${esc(t("qrStep1d"))}</span></div>
+        <div class="step"><b>2</b>${esc(t("qrStep2"))}<br /><span>${esc(t("qrStep2d"))}</span></div>
+        <div class="step"><b>3</b>${esc(t("qrStep3"))}<br /><span>${esc(t("qrStep3d"))}</span></div>
+      </div>
       <div id="qr"></div>
       <p class="muted" style="word-break:break-all">${esc(url)}</p>
       <div class="btn-row" style="justify-content:center">

@@ -1,7 +1,7 @@
 import { api } from "../api.js";
 import { state } from "../state.js";
 import { t, tf } from "../i18n.js";
-import { esc } from "../utils.js";
+import { esc, icon } from "../utils.js";
 import { solveCaptcha } from "../captcha.js";
 import type { ScanInfo } from "../../../shared/types.js";
 
@@ -21,7 +21,8 @@ export async function renderScan(app: HTMLElement, pid: string): Promise<void> {
     : null;
   app.innerHTML = `
     <div class="card scan-page">
-      <h2>${esc(t("scanTitle"))}</h2>
+      <span class="avatar big">${esc(info.nickname.slice(0, 1).toUpperCase())}</span>
+      <h2>${icon("bell")}${esc(t("scanTitle"))}</h2>
       <div class="nickname">${esc(info.nickname)}</div>
       <button class="btn big" id="go" ${disabled ? "disabled" : ""}>${esc(tf("scanBtn", info.nickname))}</button>
       <p class="muted" id="msg">${reasonMsg ? esc(reasonMsg) : ""}</p>

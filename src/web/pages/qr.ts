@@ -4,6 +4,18 @@ import { state } from "../state.js";
 import { t } from "../i18n.js";
 import { esc } from "../utils.js";
 
+/** Render a print-size PNG and trigger a browser download. */
+export async function downloadQrPng(pid: string): Promise<void> {
+  const url = `${location.origin}/#/scan/${pid}`;
+  const data = await QRCode.toDataURL(url, { width: 1024, margin: 2 });
+  const a = document.createElement("a");
+  a.href = data;
+  a.download = `laundry-qr-${pid}.png`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
 export async function renderQr(app: HTMLElement): Promise<void> {
   const pid = state.me?.publicId ?? "";
   const url = `${location.origin}/#/scan/${pid}`;
@@ -15,6 +27,7 @@ export async function renderQr(app: HTMLElement): Promise<void> {
       <p class="muted" style="word-break:break-all">${esc(url)}</p>
       <div class="btn-row" style="justify-content:center">
         <button class="btn ghost" id="copy">${esc(t("copy"))}</button>
+        <button class="btn ghost" id="dl">${esc(t("downloadQr"))}</button>
         <button class="btn" id="refresh">${esc(t("qrRefresh"))}</button>
       </div>
       <p class="ok-text" id="msg"></p>
@@ -25,6 +38,7 @@ export async function renderQr(app: HTMLElement): Promise<void> {
     await navigator.clipboard.writeText(url).catch(() => {});
     (app.querySelector("#msg") as HTMLElement).textContent = t("copied");
   });
+  app.querySelector("#dl")!.addEventListener("click", () => void downloadQrPng(pid));
   app.querySelector("#refresh")!.addEventListener("click", async () => {
     const r = await api.post<{ publicId: string }>("/api/qr/refresh");
     if (r.ok) {

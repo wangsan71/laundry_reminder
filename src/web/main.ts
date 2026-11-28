@@ -18,6 +18,7 @@ function go(hash: string): void {
 }
 
 function header(): string {
+  const cur = location.hash || "#/";
   const links = state.me
     ? [
         ["#/home", t("navHome")],
@@ -30,7 +31,7 @@ function header(): string {
     <header class="app">
       <span class="brand">${esc(t("appName"))}</span>
       <nav>
-        ${links.map(([h, l]) => `<a href="${h}">${esc(l)}</a>`).join("")}
+        ${links.map(([h, l]) => `<a href="${h}"${cur === h || (h === "#/home" && (cur === "#/" || cur.startsWith("#/reminder"))) ? ' class="active" aria-current="page"' : ""}>${esc(l)}</a>`).join("")}
         ${state.me ? `<a href="#" id="logout">${esc(t("logout"))}</a>` : `<a href="#/login">${esc(t("login"))}</a>`}
         <button class="lang-toggle" id="langbtn">${getLang() === "zh-CN" ? "EN" : "中"}</button>
       </nav>
@@ -44,6 +45,7 @@ function isIOS(): boolean {
 async function route(): Promise<void> {
   disposeHome();
   const hash = location.hash || "#/";
+  app.classList.toggle("admin-wide", hash === "#/admin");
   const m = (p: RegExp) => hash.match(p);
 
   if (hash === "#/admin") {

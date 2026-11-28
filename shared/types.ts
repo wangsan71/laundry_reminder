@@ -15,6 +15,8 @@ export interface MeResponse {
   publicId: string;
   subscriptions: number;
   createdAt: number;
+  qrMode: ReminderKind;
+  qrIntervalMin: number;
 }
 
 export interface ActiveReminder {

@@ -57,13 +57,15 @@ function renderAdminLogin(app: HTMLElement, onOk: () => void): void {
 
 async function renderAdminTabs(app: HTMLElement, _first: { ok: boolean; data: StatsResp } | null): Promise<void> {
   app.innerHTML = `
-    <div class="tabs">
-      <button data-tab="dash" class="active">${esc(t("adminDash"))}</button>
-      <button data-tab="users">${esc(t("adminUsers"))}</button>
-      <button data-tab="params">${esc(t("adminSettings"))}</button>
-      <button data-tab="out" style="margin-left:auto">${esc(t("logout"))}</button>
-    </div>
-    <div id="body"></div>`;
+    <div class="admin-shell">
+      <nav class="tabs admin-nav" aria-label="admin">
+        <button data-tab="dash" class="active">${esc(t("adminDash"))}</button>
+        <button data-tab="users">${esc(t("adminUsers"))}</button>
+        <button data-tab="params">${esc(t("adminSettings"))}</button>
+        <button data-tab="out" class="nav-out">${esc(t("logout"))}</button>
+      </nav>
+      <div id="body" class="admin-body"></div>
+    </div>`;
   const body = app.querySelector("#body") as HTMLElement;
   app.querySelector(".tabs")!.addEventListener("click", async (e) => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button");

@@ -15,6 +15,8 @@ interface PubUser {
   reminders_enabled: number;
   status: string;
   lang: string;
+  qr_mode: "once" | "repeat";
+  qr_interval_min: number;
 }
 
 export function publicRoutes(db: AppDatabase, env: Env): Hono {
@@ -31,7 +33,7 @@ export function publicRoutes(db: AppDatabase, env: Env): Hono {
   });
 
   async function findUser(publicId: string): Promise<PubUser | undefined> {
-    return db.get<PubUser>("SELECT id, nickname, reminders_enabled, status, lang FROM users WHERE public_id = ?", [publicId]);
+    return db.get<PubUser>("SELECT id, nickname, reminders_enabled, status, lang, qr_mode, qr_interval_min FROM users WHERE public_id = ?", [publicId]);
   }
 
   app.get("/r/:pid", async (c) => {
@@ -41,7 +43,7 @@ export function publicRoutes(db: AppDatabase, env: Env): Hono {
     }
     const settings = await getSettings(db);
     const windowSec = settings.qrWindowMin * 60;
-    const winKey = `qr-win:${u.id}`;
+    const winKey = `qr-win:${c.req.param("pid")}`;
     const dayKey = `qr-day:${u.id}`;
     const dailyUsed = await countQrTriggersToday(db, u.id);
     const cooldownUntil = await blockedUntil(db, winKey, windowSec, 1);
@@ -70,7 +72,7 @@ export function publicRoutes(db: AppDatabase, env: Env): Hono {
 
     // Cooldown window (per target, per window) — checked before captcha so
     // repeated taps don't burn captcha tokens.
-    if (!(await wouldAllow(db, `qr-win:${u.id}`, windowSec, 1))) {
+    if (!(await wouldAllow(db, `qr-win:${pid}`, windowSec, 1))) {
       return c.json({ error: "cooldown" }, 429);
     }
     const dailyUsed = await countQrTriggersToday(db, u.id);
@@ -82,14 +84,14 @@ export function publicRoutes(db: AppDatabase, env: Env): Hono {
     // Per-IP cap: one scanner can't hammer many accounts either.
     const ipCount = await consume(db, `qr-ip:${ip}`, 3600);
     if (ipCount > 10) return c.json({ error: "rate_limited" }, 429);
-    const winCount = await consume(db, `qr-win:${u.id}`, windowSec);
+    const winCount = await consume(db, `qr-win:${pid}`, windowSec);
     if (winCount > 1) return c.json({ error: "cooldown" }, 429);
     const dayCount = await consume(db, `qr-day:${u.id}`, 86400);
     if (dayCount > settings.qrDailyLimit) return c.json({ error: "daily_limit" }, 429);
 
     const origin = new URL(c.req.url).origin;
     const base = (env.APP_BASE_URL || origin).replace(/\/$/, "");
-    await fireQrNow(db, env, { id: u.id, lang: u.lang }, settings, base);
+    await fireQrNow(db, env, { id: u.id, lang: u.lang, qr_mode: u.qr_mode, qr_interval_min: u.qr_interval_min }, settings, base);
     return c.json({ ok: true, remaining: Math.max(0, settings.qrDailyLimit - dayCount) });
   });
 

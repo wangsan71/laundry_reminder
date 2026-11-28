@@ -5,7 +5,6 @@ export interface Settings {
   registerDailyLimit: number; // 0 = unlimited
   registerTotalLimit: number; // 0 = unlimited
   qrDailyLimit: number;
-  qrWindowMin: number;
   repeatMaxCount: number;
   repeatMaxMinutes: number;
 }
@@ -14,7 +13,6 @@ export const DEFAULT_SETTINGS: Settings = {
   registerDailyLimit: 200,
   registerTotalLimit: 0,
   qrDailyLimit: 3,
-  qrWindowMin: 5,
   repeatMaxCount: 10,
   repeatMaxMinutes: 120,
 };
@@ -23,7 +21,6 @@ const KEY_MAP: Record<keyof Settings, string> = {
   registerDailyLimit: "register_daily_limit",
   registerTotalLimit: "register_total_limit",
   qrDailyLimit: "qr_daily_limit",
-  qrWindowMin: "qr_window_min",
   repeatMaxCount: "repeat_max_count",
   repeatMaxMinutes: "repeat_max_minutes",
 };

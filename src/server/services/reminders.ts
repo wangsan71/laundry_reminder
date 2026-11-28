@@ -86,21 +86,18 @@ export async function countQrTriggersToday(db: AppDatabase, userId: number): Pro
   return row?.c ?? 0;
 }
 
-/** QR trigger fires immediately (single shot) rather than waiting for the scheduler tick. */
+/** QR nudges are single-shot; the per-user interval is the cooldown until the next nudge. */
 export async function fireQrNow(
   db: AppDatabase,
   env: Env,
-  user: { id: number; lang: string; qr_mode: "once" | "repeat"; qr_interval_min: number },
+  user: { id: number; lang: string },
   settings: Settings,
   baseUrl: string,
 ): Promise<ReminderRow> {
   const t = now();
-  const repeat = user.qr_mode === "repeat";
-  const interval = Math.max(MIN_INTERVAL_MIN, user.qr_interval_min ?? 5);
-  const deadline = repeat ? t + settings.repeatMaxMinutes * 60 : null;
   await db.run(
-    "INSERT INTO reminders (user_id, kind, source, status, interval_min, fire_count, next_fire_at, deadline_at, created_at) VALUES (?, ?, 'qr', 'armed', ?, 0, ?, ?, ?)",
-    [user.id, repeat ? "repeat" : "once", repeat ? interval : null, t, deadline, t],
+    "INSERT INTO reminders (user_id, kind, source, status, interval_min, fire_count, next_fire_at, deadline_at, created_at) VALUES (?, 'once', 'qr', 'armed', NULL, 0, ?, NULL, ?)",
+    [user.id, t, t],
   );
   const row = await db.get<ReminderRow>("SELECT * FROM reminders WHERE user_id = ? ORDER BY id DESC LIMIT 1", [user.id]);
   if (!row) throw new Error("qr reminder creation failed");
@@ -108,16 +105,18 @@ export async function fireQrNow(
   await bumpCounter(db, "reminder_created");
   await bumpCounter(db, "qr_trigger");
   const notif = buildNotification({ ...row, fire_count: 1 }, user.lang === "en" ? "en" : "zh-CN", baseUrl);
-  await sendToUser(db, env, user.id, notif, repeat ? interval * 60 : 3600);
-  if (repeat) {
-    // First shot fired now; the scheduler owns subsequent repeats and the safety cap.
-    await db.run("UPDATE reminders SET status = 'repeating', fire_count = 1, next_fire_at = ? WHERE id = ?", [t + interval * 60, row.id]);
-    await db.run("INSERT INTO reminder_events (reminder_id, user_id, type, at) VALUES (?, ?, 'fired', ?)", [row.id, user.id, t]);
-    return { ...row, status: "repeating", fire_count: 1, next_fire_at: t + interval * 60 };
-  }
+  await sendToUser(db, env, user.id, notif, 3600);
   await db.run("UPDATE reminders SET status = 'done', fire_count = 1 WHERE id = ?", [row.id]);
   await db.run("INSERT INTO reminder_events (reminder_id, user_id, type, at) VALUES (?, ?, 'fired', ?)", [row.id, user.id, t]);
   return { ...row, status: "done", fire_count: 1 };
+}
+
+export async function hasActiveReminder(db: AppDatabase, userId: number): Promise<boolean> {
+  const row = await db.get<{ c: number }>(
+    "SELECT COUNT(*) AS c FROM reminders WHERE user_id = ? AND status IN ('armed', 'repeating')",
+    [userId],
+  );
+  return (row?.c ?? 0) > 0;
 }
 
 export async function listActive(db: AppDatabase, userId: number): Promise<ReminderRow[]> {

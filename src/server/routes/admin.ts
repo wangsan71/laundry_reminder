@@ -85,7 +85,7 @@ export function adminRoutes(db: AppDatabase, env: Env): Hono {
     const patch: Partial<Settings> = {};
     const numeric = [
       "registerDailyLimit", "registerTotalLimit", "qrDailyLimit",
-      "qrWindowMin", "repeatMaxCount", "repeatMaxMinutes",
+      "repeatMaxCount", "repeatMaxMinutes",
     ] as (keyof Settings)[];
     for (const k of numeric) {
       const v = body[k];
@@ -95,7 +95,6 @@ export function adminRoutes(db: AppDatabase, env: Env): Hono {
         patch[k] = n as Settings[keyof Settings];
       }
     }
-    if (patch.qrWindowMin !== undefined && patch.qrWindowMin < 1) return c.json({ error: "bad_qrWindowMin" }, 400);
     await patchSettings(db, patch);
     return c.json(await getSettings(db));
   });

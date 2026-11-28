@@ -8,6 +8,7 @@ import { now, randomToken } from "../util.js";
 import { sendToUser } from "../services/push.js";
 import {
   createReminder,
+  hasActiveReminder,
   history,
   listActive,
   markDone,
@@ -55,7 +56,6 @@ export function userRoutes(db: AppDatabase, env: Env): Hono {
       remindersEnabled: u.reminders_enabled === 1,
       accountStatus: u.status === "disabled" ? "disabled" : "active",
       publicId: u.public_id, subscriptions: 0, createdAt: u.created_at,
-      qrMode: u.qr_mode === "once" ? "once" : "repeat",
       qrIntervalMin: u.qr_interval_min ?? 5,
     };
     return db.get<{ c: number }>("SELECT COUNT(*) AS c FROM push_subscriptions WHERE user_id = ?", [u.id])
@@ -64,7 +64,7 @@ export function userRoutes(db: AppDatabase, env: Env): Hono {
 
   app.patch("/me", async (c) => {
     const u = getUser(c);
-    const body = await jsonBody<{ nickname?: string; lang?: Lang; remindersEnabled?: boolean; email?: string; qrMode?: "once" | "repeat"; qrIntervalMin?: number }>(c);
+    const body = await jsonBody<{ nickname?: string; lang?: Lang; remindersEnabled?: boolean; email?: string; qrIntervalMin?: number }>(c);
     if (body.nickname !== undefined) {
       const n = body.nickname.trim();
       if (n.length < 1 || n.length > 24) return c.json({ error: "bad_nickname" }, 400);
@@ -80,9 +80,6 @@ export function userRoutes(db: AppDatabase, env: Env): Hono {
       const e = body.email.trim();
       if (e && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)) return c.json({ error: "bad_email" }, 400);
       await db.run("UPDATE users SET email = ? WHERE id = ?", [e || null, u.id]);
-    }
-    if (body.qrMode !== undefined) {
-      await db.run("UPDATE users SET qr_mode = ? WHERE id = ?", [body.qrMode === "once" ? "once" : "repeat", u.id]);
     }
     if (body.qrIntervalMin !== undefined) {
       const n = Math.round(Number(body.qrIntervalMin));
@@ -137,6 +134,7 @@ export function userRoutes(db: AppDatabase, env: Env): Hono {
       return c.json({ error: "bad_minutes" }, 400);
     }
     const settings = await getSettings(db);
+    if (await hasActiveReminder(db, u.id)) return c.json({ error: "active_exists" }, 409);
     const r = await createReminder(db, { userId: u.id, kind, source: "self", minutes, settings, userLang: u.lang === "en" ? "en" : "zh-CN" });
     return c.json({ reminder: toActive(r) });
   });

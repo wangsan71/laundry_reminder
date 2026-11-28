@@ -39,6 +39,8 @@ export function errorText(status: number, code: string): string {
     case "cooldown": return t("cooldownMsg");
     case "daily_limit": return t("dailyLimitMsg");
     case "reminders_off": return t("offMsg");
+    case "no_active": return t("noActiveMsg");
+    case "active_exists": return t("activeExists");
     case "not_found": return t("unavailableMsg");
     case "bad_credentials": return t("loginFailed");
     case "username_taken": return t("usernameTaken");

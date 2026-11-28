@@ -35,15 +35,9 @@ export async function renderHome(app: HTMLElement, go: (hash: string) => void): 
     <div class="card">
       <h2>${icon("qr")}${esc(t("qrModeTitle"))}</h2>
       <p class="muted">${esc(t("qrModeDesc"))}</p>
-      <div class="mode-group" role="radiogroup" aria-label="${esc(t("qrModeTitle"))}">
-        <label class="mode"><input type="radio" name="qrmode" value="once" class="vh" ${me.qrMode === "once" ? "checked" : ""} /><span>${esc(t("qrModeOnce"))}</span></label>
-        <label class="mode"><input type="radio" name="qrmode" value="repeat" class="vh" ${me.qrMode !== "once" ? "checked" : ""} /><span>${esc(t("qrModeRepeat"))}</span></label>
-      </div>
-      <div id="interval-box" ${me.qrMode === "once" ? "hidden" : ""}>
-        <h3>${esc(t("intervalLabel"))}</h3>
-        <div class="chips" id="rep-chips"></div>
-        <input type="number" id="rep-custom" min="1" max="1440" placeholder="${esc(t("customMinutes"))}" style="width:130px" />
-      </div>
+      <h3>${esc(t("intervalLabel"))}</h3>
+      <div class="chips" id="rep-chips"></div>
+      <input type="number" id="rep-custom" min="1" max="1440" placeholder="${esc(t("customMinutes"))}" style="width:130px" />
       <div class="btn-row" style="margin-top:12px">
         <button class="btn" id="qrmode-save">${esc(t("saveQrMode"))}</button>
       </div>
@@ -82,24 +76,18 @@ export async function renderHome(app: HTMLElement, go: (hash: string) => void): 
       err.textContent = ps.subscribed ? "" : t("createdNoPush");
       await refreshActive(app);
     } finally {
-      onceBtn.disabled = false;
+      onceBtn.disabled = app.querySelector("#active .reminder-item") !== null;
     }
   });
 
-  const intervalBox = app.querySelector("#interval-box") as HTMLElement;
-  app.querySelector(".mode-group")!.addEventListener("change", () => {
-    const mode = (app.querySelector('input[name="qrmode"]:checked') as HTMLInputElement).value;
-    intervalBox.hidden = mode === "once";
-  });
   app.querySelector("#qrmode-save")!.addEventListener("click", async (e) => {
     const btn = e.currentTarget as HTMLButtonElement;
     btn.disabled = true;
     try {
-      const mode = (app.querySelector('input[name="qrmode"]:checked') as HTMLInputElement).value as "once" | "repeat";
       const mins = customOr(app, "#rep-custom", chipsRep.get(), 1, 1440);
-      const r = await api.patch("/api/me", { qrMode: mode, qrIntervalMin: mins });
+      const r = await api.patch("/api/me", { qrIntervalMin: mins });
       if (!r.ok) { err.textContent = errorText(r.status, (r.data as { error?: string }).error ?? ""); return; }
-      if (state.me) { state.me.qrMode = mode; state.me.qrIntervalMin = mins; }
+      if (state.me) { state.me.qrIntervalMin = mins; }
       err.textContent = t("saved");
       err.style.color = "var(--cyan)";
     } finally {
@@ -146,6 +134,10 @@ async function refreshActive(app: HTMLElement): Promise<void> {
   const r = await api.get<{ reminders: ActiveReminder[] }>("/api/reminders/active");
   const box = app.querySelector("#active");
   if (!box) return;
+  // At most one active reminder: lock the countdown starter while one runs.
+  const onceBtn = app.querySelector("#once-go") as HTMLButtonElement | null;
+  const busy = r.ok && r.data.reminders.length > 0;
+  if (onceBtn) onceBtn.disabled = busy;
   if (!r.ok || r.data.reminders.length === 0) {
     box.innerHTML = `<div class="empty-state">${icon("washer", 40)}<p>${esc(t("noActive"))}</p></div>`;
     return;
@@ -153,7 +145,7 @@ async function refreshActive(app: HTMLElement): Promise<void> {
   box.innerHTML = r.data.reminders.map((m) => {
     const kind = m.kind === "once"
       ? t("onceFired")
-      : `${t("qrModeRepeat")} · ${tf("repeatFired", m.fireCount + 1)}`;
+      : `${t("repeatCard")} · ${tf("repeatFired", m.fireCount + 1)}`;
     return `
       <div class="reminder-item">
         <div class="info">

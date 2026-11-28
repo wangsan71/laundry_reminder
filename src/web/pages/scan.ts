@@ -15,8 +15,9 @@ export async function renderScan(app: HTMLElement, pid: string): Promise<void> {
   const info = r.data;
   const disabled = info.triggerDisabled;
   const reasonMsg = info.disabledReason === "off" ? t("offMsg")
+    : info.disabledReason === "no_active" ? t("noActiveMsg")
     : info.disabledReason === "daily_limit" ? t("dailyLimitMsg")
-    : info.disabledReason === "cooldown" ? t("cooldownMsg")
+    : info.disabledReason === "cooldown" ? `${t("cooldownMsg")}${info.cooldownUntil ? ` (${Math.max(1, Math.ceil((info.cooldownUntil - Date.now() / 1000) / 60))} min)` : ""}`
     : info.disabledReason === "unavailable" ? t("unavailableMsg")
     : null;
   app.innerHTML = `
@@ -37,15 +38,20 @@ export async function renderScan(app: HTMLElement, pid: string): Promise<void> {
       const captcha = await solveCaptcha(state.cfg?.captchaSitekey ?? null);
       const res = await api.post<{ remaining?: number }>(`/api/r/${pid}/trigger`, { captcha });
       if (res.ok) {
-        msg.textContent = res.data.remaining !== undefined && res.data.remaining > 0
+        const info2 = await api.get<ScanInfo>(`/api/r/${pid}`);
+        const cool = info2.ok && info2.data.cooldownUntil
+          ? ` (${Math.max(1, Math.ceil((info2.data.cooldownUntil - Date.now() / 1000) / 60))} min)`
+          : "";
+        msg.textContent = (res.data.remaining !== undefined && res.data.remaining > 0
           ? tf("scanDoneMore", res.data.remaining)
-          : t("scanDone");
+          : t("scanDone")) + cool;
         btn.textContent = "✓";
       } else {
         const code = (res.data as { error?: string }).error ?? "";
         msg.textContent = code === "cooldown" ? t("cooldownMsg")
           : code === "daily_limit" ? t("dailyLimitMsg")
           : code === "reminders_off" ? t("offMsg")
+          : code === "no_active" ? t("noActiveMsg")
           : code === "rate_limited" ? t("rateLimited")
           : t("captchaFailed");
         if (code !== "captcha_failed") btn.disabled = true;

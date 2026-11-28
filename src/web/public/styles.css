@@ -8,7 +8,9 @@
   --khaki: #4d4730;
   /* semantic tokens */
   --primary: var(--pacific);
-  --primary-ink: #10222b; /* fixed-bg contrast fallback for contrast-color() */
+  --primary-pressed: #3795ab;
+  --ok-pressed: #3a7371;
+  --primary-ink: #ffffff;
   --bg: var(--ghost);
   --card: #ffffff;
   --text: var(--khaki);
@@ -106,22 +108,24 @@ header.app nav a.active, header.app nav a:hover { color: var(--cyan); font-weigh
   padding: 12px 18px; min-block-size: 44px; font-size: 15px; cursor: pointer;
   background: var(--primary);
   color: var(--primary-ink);
-  color: contrast-color(var(--primary));
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
+  transition: background-color .12s ease, transform .06s ease;
 }
-.btn:hover:not(:disabled) { filter: brightness(0.94); }
-.btn:active:not(:disabled) { filter: brightness(0.88); }
+.btn:hover:not(:disabled) { filter: brightness(0.96); }
+.btn:active:not(:disabled) { background: var(--primary-pressed); transform: scale(.97); filter: none; }
 .btn:disabled { background: var(--line); color: var(--muted); cursor: not-allowed; }
 .btn.big { display: block; width: 100%; padding: 16px; font-size: 17px; }
 .btn.ghost { background: transparent; color: var(--cyan); border: 1px solid var(--cyan); }
 .btn.ghost:hover:not(:disabled) { background: var(--info-bg); filter: none; }
+.btn.ghost:active:not(:disabled) { background: #cfe6e4; }
 .btn.danger { background: var(--danger); color: #fff; }
+.btn.danger:active:not(:disabled) { background: #3a3524; }
 .btn.ok {
   background: var(--ok);
   color: var(--primary-ink);
-  color: contrast-color(var(--ok));
 }
+.btn.ok:active:not(:disabled) { background: var(--ok-pressed); }
 .btn.small { padding: 7px 12px; min-block-size: 36px; font-size: 13px; }
 .btn-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 
@@ -134,12 +138,14 @@ header.app nav a.active, header.app nav a:hover { color: var(--cyan); font-weigh
 .chip {
   border: 1px solid var(--line); background: var(--card); color: var(--text);
   border-radius: 20px; padding: 8px 14px; min-block-size: 40px; font-size: 14px; cursor: pointer;
+  transition: background-color .12s ease, transform .06s ease;
 }
+.chip:active { transform: scale(.95); background: var(--info-bg); }
 .chip.active {
   background: var(--primary); border-color: var(--primary);
   color: var(--primary-ink);
-  color: contrast-color(var(--primary));
 }
+.chip.active:active { background: var(--primary-pressed); }
 
 /* QR mode radio group: native inputs kept for semantics, visually hidden,
    label styled via :has() — works without accent-color support (iOS 18). */
@@ -160,9 +166,9 @@ header.app nav a.active, header.app nav a:hover { color: var(--cyan); font-weigh
 .mode:has(:checked) {
   background: var(--primary); border-color: var(--primary);
   color: var(--primary-ink);
-  color: contrast-color(var(--primary));
   font-weight: 600;
 }
+.mode:active { transform: scale(.97); }
 .mode:has(:focus-visible) { outline: 2px solid var(--cyan); outline-offset: 2px; }
 
 input:where(:not([type]), [type="text"], [type="password"], [type="email"], [type="number"], [type="search"]), select {
@@ -231,8 +237,9 @@ table.admin th { color: var(--muted); font-weight: 600; }
 .tabs button.active {
   background: var(--primary); border-color: var(--primary);
   color: var(--primary-ink);
-  color: contrast-color(var(--primary));
 }
+.tabs button:active { transform: scale(.97); background: var(--info-bg); }
+.tabs button.active:active { background: var(--primary-pressed); }
 
 .lang-toggle { font-size: 13px; color: var(--cyan); cursor: pointer; background: none; border: none; min-block-size: 32px; }
 

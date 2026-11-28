@@ -51,6 +51,8 @@ function form(mode: "login" | "register", withExtra: boolean) {
     }
     (app.querySelector("#f") as HTMLFormElement).addEventListener("submit", async (e) => {
       e.preventDefault();
+      const submitBtn = (e.target as HTMLFormElement).querySelector('button[type="submit"]') as HTMLButtonElement;
+      submitBtn.disabled = true;
       const fd = new FormData(e.target as HTMLFormElement);
       const err = app.querySelector("#err") as HTMLElement;
       err.textContent = "";
@@ -68,6 +70,8 @@ function form(mode: "login" | "register", withExtra: boolean) {
         await loadMe(go);
       } catch (ex) {
         err.textContent = String(ex).includes("cancel") ? "" : t("captchaFailed");
+      } finally {
+        submitBtn.disabled = false;
       }
     });
   };

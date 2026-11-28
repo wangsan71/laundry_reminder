@@ -3,6 +3,7 @@ import { state } from "../state.js";
 import { t, tf } from "../i18n.js";
 import { esc, errorText, fmtRemaining, icon } from "../utils.js";
 import { downloadQrPng } from "./qr.js";
+import { getState } from "../push.js";
 import type { ActiveReminder } from "../../../shared/types.js";
 
 let timer: number | undefined;
@@ -59,13 +60,30 @@ export async function renderHome(app: HTMLElement, go: (hash: string) => void): 
   const chipsOnce = setupChips(app, "#once-chips", [30, onceMin, 60, 90], onceMin);
   const chipsRep = setupChips(app, "#rep-chips", [5, repeatMin, 10, 15, 30], repeatMin);
 
+  // Nudge to Settings when push isn't live yet.
+  const ps = await getState();
+  const hero = app.querySelector(".page-hero") as HTMLElement;
+  if (!ps.supported) {
+    hero.insertAdjacentHTML("afterend", `<div class="banner">${esc(t("pushUnsupported"))}</div>`);
+  } else if (!ps.subscribed || ps.permission !== "granted") {
+    hero.insertAdjacentHTML("afterend", `<div class="banner info">${esc(t("pushNotReady"))} <button class="btn small" id="go-settings">${esc(t("goSettings"))}</button></div>`);
+    app.querySelector("#go-settings")!.addEventListener("click", () => go("#/settings"));
+  }
+
   const err = app.querySelector("#err") as HTMLElement;
-  app.querySelector("#once-go")!.addEventListener("click", async () => {
-    const mins = customOr(app, "#once-custom", chipsOnce.get(), 1, 1440);
-    const r = await api.post("/api/reminders", { kind: "once", minutes: mins });
-    if (!r.ok) { err.textContent = errorText(r.status, (r.data as { error?: string }).error ?? ""); return; }
-    err.textContent = "";
-    await refreshActive(app);
+  const onceBtn = app.querySelector("#once-go") as HTMLButtonElement;
+  onceBtn.addEventListener("click", async () => {
+    onceBtn.disabled = true;
+    try {
+      const mins = customOr(app, "#once-custom", chipsOnce.get(), 1, 1440);
+      const r = await api.post("/api/reminders", { kind: "once", minutes: mins });
+      if (!r.ok) { err.textContent = errorText(r.status, (r.data as { error?: string }).error ?? ""); return; }
+      err.style.color = ps.subscribed ? "" : "var(--cyan)";
+      err.textContent = ps.subscribed ? "" : t("createdNoPush");
+      await refreshActive(app);
+    } finally {
+      onceBtn.disabled = false;
+    }
   });
 
   const intervalBox = app.querySelector("#interval-box") as HTMLElement;
@@ -73,14 +91,20 @@ export async function renderHome(app: HTMLElement, go: (hash: string) => void): 
     const mode = (app.querySelector('input[name="qrmode"]:checked') as HTMLInputElement).value;
     intervalBox.hidden = mode === "once";
   });
-  app.querySelector("#qrmode-save")!.addEventListener("click", async () => {
-    const mode = (app.querySelector('input[name="qrmode"]:checked') as HTMLInputElement).value as "once" | "repeat";
-    const mins = customOr(app, "#rep-custom", chipsRep.get(), 1, 1440);
-    const r = await api.patch("/api/me", { qrMode: mode, qrIntervalMin: mins });
-    if (!r.ok) { err.textContent = errorText(r.status, (r.data as { error?: string }).error ?? ""); return; }
-    if (state.me) { state.me.qrMode = mode; state.me.qrIntervalMin = mins; }
-    err.textContent = t("saved");
-    err.style.color = "var(--cyan)";
+  app.querySelector("#qrmode-save")!.addEventListener("click", async (e) => {
+    const btn = e.currentTarget as HTMLButtonElement;
+    btn.disabled = true;
+    try {
+      const mode = (app.querySelector('input[name="qrmode"]:checked') as HTMLInputElement).value as "once" | "repeat";
+      const mins = customOr(app, "#rep-custom", chipsRep.get(), 1, 1440);
+      const r = await api.patch("/api/me", { qrMode: mode, qrIntervalMin: mins });
+      if (!r.ok) { err.textContent = errorText(r.status, (r.data as { error?: string }).error ?? ""); return; }
+      if (state.me) { state.me.qrMode = mode; state.me.qrIntervalMin = mins; }
+      err.textContent = t("saved");
+      err.style.color = "var(--cyan)";
+    } finally {
+      btn.disabled = false;
+    }
   });
 
   app.querySelector("#dl-qr")!.addEventListener("click", () => void downloadQrPng(me.publicId));

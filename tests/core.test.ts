@@ -185,10 +185,10 @@ describe("settings", () => {
     let s = await getSettings(db);
     expect(s.registerDailyLimit).toBe(200);
     expect(s.registerTotalLimit).toBe(0);
-    await patchSettings(db, { registerDailyLimit: 0, qrDailyLimit: 5 });
+    await patchSettings(db, { registerDailyLimit: 0, qrEventLimit: 5 });
     s = await getSettings(db);
     expect(s.registerDailyLimit).toBe(0);
-    expect(s.qrDailyLimit).toBe(5);
+    expect(s.qrEventLimit).toBe(5);
   });
 });
 

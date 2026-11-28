@@ -58,6 +58,7 @@ export function userRoutes(db: AppDatabase, env: Env): Hono {
       publicId: u.public_id, subscriptions: 0, createdAt: u.created_at,
       qrIntervalMin: u.qr_interval_min ?? 5,
       qrMessage: u.qr_message ?? "",
+      qrEventLimit: u.qr_event_limit ?? 3,
     };
     return db.get<{ c: number }>("SELECT COUNT(*) AS c FROM push_subscriptions WHERE user_id = ?", [u.id])
       .then((row) => { body.subscriptions = row?.c ?? 0; return c.json(body); });
@@ -65,7 +66,7 @@ export function userRoutes(db: AppDatabase, env: Env): Hono {
 
   app.patch("/me", async (c) => {
     const u = getUser(c);
-    const body = await jsonBody<{ nickname?: string; lang?: Lang; remindersEnabled?: boolean; email?: string; qrIntervalMin?: number; qrMessage?: string }>(c);
+    const body = await jsonBody<{ nickname?: string; lang?: Lang; remindersEnabled?: boolean; email?: string; qrIntervalMin?: number; qrMessage?: string; qrEventLimit?: number }>(c);
     if (body.nickname !== undefined) {
       const n = body.nickname.trim();
       if (n.length < 1 || n.length > 24) return c.json({ error: "bad_nickname" }, 400);
@@ -86,6 +87,12 @@ export function userRoutes(db: AppDatabase, env: Env): Hono {
       const n = Math.round(Number(body.qrIntervalMin));
       if (!Number.isFinite(n) || n < 1 || n > 24 * 60) return c.json({ error: "bad_minutes" }, 400);
       await db.run("UPDATE users SET qr_interval_min = ? WHERE id = ?", [n, u.id]);
+    }
+    if (body.qrEventLimit !== undefined) {
+      const n = Math.round(Number(body.qrEventLimit));
+      const ceiling = (await getSettings(db)).qrEventLimit;
+      if (!Number.isFinite(n) || n < 1 || n > ceiling) return c.json({ error: "bad_event_limit" }, 400);
+      await db.run("UPDATE users SET qr_event_limit = ? WHERE id = ?", [n, u.id]);
     }
     if (body.qrMessage !== undefined) {
       const m = body.qrMessage.trim().slice(0, 200);

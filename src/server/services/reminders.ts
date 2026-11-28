@@ -78,12 +78,20 @@ async function bumpCounter(db: AppDatabase, field: "reminder_created" | "qr_trig
   );
 }
 
-export async function countQrTriggersToday(db: AppDatabase, userId: number): Promise<number> {
+/** Nudges belonging to the current event = QR rows created after the event's own row (id is monotonic; same-second timestamps would collide). */
+export async function countQrNudgesInEvent(db: AppDatabase, userId: number, eventRowId: number): Promise<number> {
   const row = await db.get<{ c: number }>(
-    "SELECT COUNT(*) AS c FROM reminders WHERE user_id = ? AND source = 'qr' AND created_at >= ?",
-    [userId, Math.floor(now() / 86400) * 86400],
+    "SELECT COUNT(*) AS c FROM reminders WHERE user_id = ? AND source = 'qr' AND id > ?",
+    [userId, eventRowId],
   );
   return row?.c ?? 0;
+}
+
+export async function getActiveReminder(db: AppDatabase, userId: number): Promise<ReminderRow | undefined> {
+  return db.get<ReminderRow>(
+    "SELECT * FROM reminders WHERE user_id = ? AND status IN ('armed', 'repeating') ORDER BY created_at DESC LIMIT 1",
+    [userId],
+  );
 }
 
 /** QR nudges are single-shot; the per-user interval is the cooldown until the next nudge. */
@@ -91,7 +99,6 @@ export async function fireQrNow(
   db: AppDatabase,
   env: Env,
   user: { id: number; lang: string },
-  settings: Settings,
   baseUrl: string,
 ): Promise<ReminderRow> {
   const t = now();
@@ -112,11 +119,7 @@ export async function fireQrNow(
 }
 
 export async function hasActiveReminder(db: AppDatabase, userId: number): Promise<boolean> {
-  const row = await db.get<{ c: number }>(
-    "SELECT COUNT(*) AS c FROM reminders WHERE user_id = ? AND status IN ('armed', 'repeating')",
-    [userId],
-  );
-  return (row?.c ?? 0) > 0;
+  return (await getActiveReminder(db, userId)) !== undefined;
 }
 
 export async function listActive(db: AppDatabase, userId: number): Promise<ReminderRow[]> {

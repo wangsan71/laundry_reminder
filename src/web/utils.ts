@@ -37,7 +37,8 @@ export function errorText(status: number, code: string): string {
   switch (code) {
     case "rate_limited": return t("rateLimited");
     case "cooldown": return t("cooldownMsg");
-    case "daily_limit": return t("dailyLimitMsg");
+    case "event_limit": return t("eventLimitMsg");
+    case "bad_event_limit": return t("eventLimitMsg");
     case "reminders_off": return t("offMsg");
     case "no_active": return t("noActiveMsg");
     case "active_exists": return t("activeExists");

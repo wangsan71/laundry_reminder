@@ -26,4 +26,5 @@ export interface ServerConfig {
   captchaSitekey: string | null;
   defaults: { onceMin: number; repeatMin: number };
   minIntervalMin: number;
+  qrEventMax: number;
 }

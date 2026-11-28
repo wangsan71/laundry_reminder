@@ -84,7 +84,7 @@ export function adminRoutes(db: AppDatabase, env: Env): Hono {
     const body = await jsonBody<Partial<Settings>>(c);
     const patch: Partial<Settings> = {};
     const numeric = [
-      "registerDailyLimit", "registerTotalLimit", "qrDailyLimit",
+      "registerDailyLimit", "registerTotalLimit", "qrEventLimit",
       "repeatMaxCount", "repeatMaxMinutes",
     ] as (keyof Settings)[];
     for (const k of numeric) {
@@ -95,6 +95,7 @@ export function adminRoutes(db: AppDatabase, env: Env): Hono {
         patch[k] = n as Settings[keyof Settings];
       }
     }
+    if (patch.qrEventLimit !== undefined && patch.qrEventLimit < 1) return c.json({ error: "bad_qrEventLimit" }, 400);
     await patchSettings(db, patch);
     return c.json(await getSettings(db));
   });

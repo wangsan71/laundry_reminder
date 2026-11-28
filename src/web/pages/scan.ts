@@ -16,7 +16,7 @@ export async function renderScan(app: HTMLElement, pid: string): Promise<void> {
   const disabled = info.triggerDisabled;
   const reasonMsg = info.disabledReason === "off" ? t("offMsg")
     : info.disabledReason === "no_active" ? t("noActiveMsg")
-    : info.disabledReason === "daily_limit" ? t("dailyLimitMsg")
+    : info.disabledReason === "event_limit" ? t("eventLimitMsg")
     : info.disabledReason === "cooldown" ? `${t("cooldownMsg")}${info.cooldownUntil ? ` (${Math.max(1, Math.ceil((info.cooldownUntil - Date.now() / 1000) / 60))} min)` : ""}`
     : info.disabledReason === "unavailable" ? t("unavailableMsg")
     : null;
@@ -58,7 +58,7 @@ export async function renderScan(app: HTMLElement, pid: string): Promise<void> {
       } else {
         const code = (res.data as { error?: string }).error ?? "";
         msg.textContent = code === "cooldown" ? t("cooldownMsg")
-          : code === "daily_limit" ? t("dailyLimitMsg")
+          : code === "event_limit" ? t("eventLimitMsg")
           : code === "reminders_off" ? t("offMsg")
           : code === "no_active" ? t("noActiveMsg")
           : code === "rate_limited" ? t("rateLimited")

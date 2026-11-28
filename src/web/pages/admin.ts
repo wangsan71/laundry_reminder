@@ -169,7 +169,7 @@ async function tabParams(body: HTMLElement): Promise<void> {
     <div class="card">
       ${field("registerDailyLimit", t("paramDaily"))}
       ${field("registerTotalLimit", t("paramTotal"))}
-      ${field("qrDailyLimit", t("paramQrDaily"))}
+      ${field("qrEventLimit", t("paramQrEventMax"))}
       ${field("repeatMaxCount", t("paramRepeatMax"))}
       ${field("repeatMaxMinutes", t("paramRepeatDeadline"))}
       <div class="ok-text" id="ok"></div>

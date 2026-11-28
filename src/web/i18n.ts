@@ -93,7 +93,9 @@ export const zh = {
   emailInvalid: "邮箱格式不正确",
   rateLimited: "操作太频繁，请稍后再试。",
   cooldownMsg: "刚刚已经提醒过了，稍安勿躁。",
-  dailyLimitMsg: "今天的扫码提醒次数已用完。",
+  eventLimitMsg: "这次提醒的催促次数已用完。",
+  qrEventLimitLabel: "每次事件可被催促次数",
+  qrEventMaxHint: (n: number) => `上限 ${n}（管理员设置）`,
   offMsg: "对方已关闭扫码提醒。",
   unavailableMsg: "二维码无效或已刷新。",
   scanTitle: "提醒取衣",
@@ -134,7 +136,7 @@ export const zh = {
   paramsSaved: "已保存",
   paramDaily: "每日注册上限（0=无限）",
   paramTotal: "总人数上限（0=无限）",
-  paramQrDaily: "QR 每日上限",
+  paramQrEventMax: "每次事件催促上限（用户设置天花板）",
   paramRepeatMax: "重复提醒上限（次）",
   paramRepeatDeadline: "重复提醒时长（分钟）",
   quotaNote: "API 计数仅供 Node 自架预警；Cloudflare 请以 CF 仪表盘为准。",
@@ -239,7 +241,9 @@ export const en: Dict = {
   emailInvalid: "Invalid email format",
   rateLimited: "Too many actions, try again later.",
   cooldownMsg: "Just reminded — hang tight a few minutes.",
-  dailyLimitMsg: "This person's daily QR limit is used up.",
+  eventLimitMsg: "Nudge limit for this reminder reached.",
+  qrEventLimitLabel: "Nudges allowed per reminder",
+  qrEventMaxHint: (n: number) => `max ${n} (admin)`,
   offMsg: "They turned QR reminders off.",
   unavailableMsg: "QR code invalid or refreshed.",
   scanTitle: "Laundry reminder",
@@ -280,7 +284,7 @@ export const en: Dict = {
   paramsSaved: "Saved",
   paramDaily: "Daily register limit (0 = unlimited)",
   paramTotal: "Total user limit (0 = unlimited)",
-  paramQrDaily: "QR daily limit",
+  paramQrEventMax: "Per-event nudge cap (user ceiling)",
   paramRepeatMax: "Repeat max times",
   paramRepeatDeadline: "Repeat window (min)",
   quotaNote: "API counter is Node-only; on Cloudflare use the CF dashboard.",
@@ -314,7 +318,7 @@ export function t(key: keyof Dict): string {
   return typeof v === "function" ? "" : v;
 }
 
-export function tf(key: "repeatFired" | "scanBtn" | "scanDoneMore" | "minutesLater" | "hoursLater" | "greeting", arg: number | string): string {
+export function tf(key: "repeatFired" | "scanBtn" | "scanDoneMore" | "minutesLater" | "hoursLater" | "greeting" | "qrEventMaxHint", arg: number | string): string {
   const fn = dicts[current][key] as (a: never) => string;
   return fn(arg as never);
 }

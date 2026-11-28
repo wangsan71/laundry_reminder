@@ -1,0 +1,58 @@
+import { api } from "../api.js";
+import { state } from "../state.js";
+import { t, tf } from "../i18n.js";
+import { esc } from "../utils.js";
+import { solveCaptcha } from "../captcha.js";
+import type { ScanInfo } from "../../../shared/types.js";
+
+export async function renderScan(app: HTMLElement, pid: string): Promise<void> {
+  app.innerHTML = `<div class="card scan-page"><p class="muted">${esc(t("loading"))}</p></div>`;
+  const r = await api.get<ScanInfo>(`/api/r/${pid}`);
+  if (!r.ok) {
+    app.innerHTML = `<div class="card scan-page"><h2>${esc(t("scanTitle"))}</h2><p class="muted">${esc(t("unavailableMsg"))}</p></div>`;
+    return;
+  }
+  const info = r.data;
+  const disabled = info.triggerDisabled;
+  const reasonMsg = info.disabledReason === "off" ? t("offMsg")
+    : info.disabledReason === "daily_limit" ? t("dailyLimitMsg")
+    : info.disabledReason === "cooldown" ? t("cooldownMsg")
+    : info.disabledReason === "unavailable" ? t("unavailableMsg")
+    : null;
+  app.innerHTML = `
+    <div class="card scan-page">
+      <h2>${esc(t("scanTitle"))}</h2>
+      <div class="nickname">${esc(info.nickname)}</div>
+      <button class="btn big" id="go" ${disabled ? "disabled" : ""}>${esc(tf("scanBtn", info.nickname))}</button>
+      <p class="muted" id="msg">${reasonMsg ? esc(reasonMsg) : ""}</p>
+    </div>`;
+  if (disabled) return;
+  app.querySelector("#go")!.addEventListener("click", async () => {
+    const btn = app.querySelector("#go") as HTMLButtonElement;
+    const msg = app.querySelector("#msg") as HTMLElement;
+    btn.disabled = true;
+    msg.textContent = t("loading");
+    try {
+      const captcha = await solveCaptcha(state.cfg?.captchaSitekey ?? null);
+      const res = await api.post<{ remaining?: number }>(`/api/r/${pid}/trigger`, { captcha });
+      if (res.ok) {
+        msg.textContent = res.data.remaining !== undefined && res.data.remaining > 0
+          ? tf("scanDoneMore", res.data.remaining)
+          : t("scanDone");
+        btn.textContent = "✓";
+      } else {
+        const code = (res.data as { error?: string }).error ?? "";
+        msg.textContent = code === "cooldown" ? t("cooldownMsg")
+          : code === "daily_limit" ? t("dailyLimitMsg")
+          : code === "reminders_off" ? t("offMsg")
+          : code === "rate_limited" ? t("rateLimited")
+          : t("captchaFailed");
+        if (code !== "captcha_failed") btn.disabled = true;
+        else btn.disabled = false;
+      }
+    } catch {
+      btn.disabled = false;
+      msg.textContent = t("captchaFailed");
+    }
+  });
+}

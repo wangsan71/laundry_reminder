@@ -1,0 +1,48 @@
+{
+  "name": "laundry-reminder",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev:web": "vite",
+    "dev:worker": "wrangler dev",
+    "build:web": "vite build",
+    "build:assets": "npm run build:web && node scripts/gen-icons.mjs && node scripts/build-sw.mjs",
+    "build:node": "esbuild src/node/entry.ts --bundle --platform=node --format=esm --target=node20 --outfile=dist/node/entry.mjs --external:better-sqlite3 --external:dotenv",
+    "start:node": "npm run build:assets && npm run build:node && node dist/node/entry.mjs",
+    "migrate:node": "tsx src/node/migrate.ts",
+    "gen:vapid": "tsx scripts/gen-vapid.ts",
+    "gen:icons": "node scripts/gen-icons.mjs",
+    "check": "tsc --noEmit",
+    "test": "vitest run",
+    "deploy:worker": "npm run build:assets && wrangler deploy"
+  },
+  "dependencies": {
+    "@block65/webcrypto-web-push": "^2.0.0",
+    "@hono/node-server": "^1.14.0",
+    "better-sqlite3": "^12.0.0",
+    "dotenv": "^16.5.0",
+    "hono": "^4.13.0"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.0",
+    "@types/node": "^24.0.0",
+    "@types/qrcode": "^1.5.5",
+    "jimp": "^1.6.0",
+    "qrcode": "^1.5.4",
+    "tsx": "^4.19.0",
+    "typescript": "^5.8.0",
+    "vite": "^6.3.0",
+    "vitest": "^3.1.0",
+    "wrangler": "^4.0.0"
+  },
+  "allowScripts": {
+    "better-sqlite3@12.11.1": true,
+    "esbuild@0.28.2": true,
+    "esbuild@0.25.12": true,
+    "workerd@1.20261127.1": true
+  }
+}

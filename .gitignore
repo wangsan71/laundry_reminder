@@ -1,0 +1,11 @@
+node_modules/
+dist/
+dev/
+.env
+.env.*
+!.env.example
+*.sqlite
+*.sqlite-journal
+.wrangler/
+.DS_Store
+coverage/

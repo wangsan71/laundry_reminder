@@ -1,0 +1,61 @@
+// Shared API contracts between server and web frontend.
+
+export type Lang = "zh-CN" | "en";
+export type ReminderKind = "once" | "repeat";
+export type ReminderSource = "self" | "qr";
+export type ReminderStatus = "armed" | "repeating" | "done" | "stopped";
+
+export interface MeResponse {
+  username: string;
+  nickname: string;
+  email: string | null;
+  lang: Lang;
+  remindersEnabled: boolean;
+  accountStatus: "active" | "disabled";
+  publicId: string;
+  subscriptions: number;
+  createdAt: number;
+}
+
+export interface ActiveReminder {
+  id: number;
+  kind: ReminderKind;
+  source: ReminderSource;
+  status: ReminderStatus;
+  fireCount: number;
+  intervalMin: number | null;
+  nextFireAt: number;
+  deadlineAt: number | null;
+  createdAt: number;
+}
+
+export interface HistoryItem {
+  id: number;
+  reminderId: number;
+  type: "created" | "fired" | "done" | "snooze" | "stopped";
+  source: ReminderSource;
+  kind: ReminderKind;
+  at: number;
+}
+
+export interface ConfigResponse {
+  vapidPublicKey: string;
+  captchaSitekey: string | null;
+  defaults: { onceMin: number; repeatMin: number };
+  minIntervalMin: number;
+}
+
+export interface ScanInfo {
+  nickname: string;
+  remindersEnabled: boolean;
+  triggerDisabled: boolean;
+  disabledReason: "off" | "daily_limit" | "cooldown" | "unavailable" | null;
+  cooldownUntil: number | null;
+}
+
+export interface ApiError {
+  error: string;
+  message?: string;
+}
+
+export type ApiResponse<T> = T | ApiError;

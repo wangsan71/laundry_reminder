@@ -1,0 +1,22 @@
+{
+	email you@example.com
+	auto_https disable_redirects
+}
+
+# 大陆家用宽带常封 80/443 → 用 DNS-01 签发证书 + 对外走 8443。
+# 把 app.example.com 换成你的域名；ALICLOUD_ACCESS_KEY / ALICLOUD_SECRET_KEY
+# 在 docker compose 的 caddy 服务 environment 中注入（见 docs/DEPLOY-LINUX.md）。
+app.example.com:8443 {
+	tls {
+		dns aliyun {
+			access_key {env.ALICLOUD_ACCESS_KEY}
+			secret_key {env.ALICLOUD_SECRET_KEY}
+		}
+	}
+	reverse_proxy app:8787
+}
+
+# 若你的 443 可用（海外 VPS 等），改用这一段替换上面即可自动 HTTPS：
+# app.example.com {
+# 	reverse_proxy app:8787
+# }

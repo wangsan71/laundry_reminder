@@ -16,6 +16,7 @@ export interface UserRow {
   lang: string;
   created_at: number;
   qr_interval_min: number;
+  qr_message: string;
 }
 
 const USER_SESSION_DAYS = 30;

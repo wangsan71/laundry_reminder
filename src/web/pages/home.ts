@@ -38,6 +38,8 @@ export async function renderHome(app: HTMLElement, go: (hash: string) => void): 
       <h3>${esc(t("intervalLabel"))}</h3>
       <div class="chips" id="rep-chips"></div>
       <input type="number" id="rep-custom" min="1" max="1440" placeholder="${esc(t("customMinutes"))}" style="width:130px" />
+      <label for="qr-message">${esc(t("messageLabel"))}</label>
+      <textarea id="qr-message" maxlength="200" rows="2" placeholder="${esc(t("messagePlaceholder"))}">${esc(me.qrMessage ?? "")}</textarea>
       <div class="btn-row" style="margin-top:12px">
         <button class="btn" id="qrmode-save">${esc(t("saveQrMode"))}</button>
       </div>
@@ -85,9 +87,10 @@ export async function renderHome(app: HTMLElement, go: (hash: string) => void): 
     btn.disabled = true;
     try {
       const mins = customOr(app, "#rep-custom", chipsRep.get(), 1, 1440);
-      const r = await api.patch("/api/me", { qrIntervalMin: mins });
+      const message = (app.querySelector("#qr-message") as HTMLTextAreaElement).value;
+      const r = await api.patch("/api/me", { qrIntervalMin: mins, qrMessage: message });
       if (!r.ok) { err.textContent = errorText(r.status, (r.data as { error?: string }).error ?? ""); return; }
-      if (state.me) { state.me.qrIntervalMin = mins; }
+      if (state.me) { state.me.qrIntervalMin = mins; state.me.qrMessage = message.trim().slice(0, 200); }
       err.textContent = t("saved");
       err.style.color = "var(--cyan)";
     } finally {

@@ -171,9 +171,16 @@ header.app nav a.active, header.app nav a:hover { color: var(--cyan); font-weigh
 .mode:active { transform: scale(.97); }
 .mode:has(:focus-visible) { outline: 2px solid var(--cyan); outline-offset: 2px; }
 
-input:where(:not([type]), [type="text"], [type="password"], [type="email"], [type="number"], [type="search"]), select {
+input:where(:not([type]), [type="text"], [type="password"], [type="email"], [type="number"], [type="search"]), select, textarea {
   width: 100%; padding: 12px; border: 1px solid var(--line); border-radius: 10px;
   font-size: 15px; background: var(--card); color: var(--text);
+}
+textarea { resize: vertical; min-height: 64px; font-family: inherit; }
+.message-board blockquote {
+  margin: 10px 0 0; padding: 12px 14px;
+  background: var(--info-bg); border-inline-start: 3px solid var(--cyan);
+  border-radius: 8px; color: var(--info-ink); font-size: 15px;
+  white-space: pre-wrap; word-break: break-word;
 }
 input:not([type="range"]):user-invalid { border-color: var(--danger); }
 label { display: block; font-size: 13px; color: var(--muted); margin-block: 12px 4px; }

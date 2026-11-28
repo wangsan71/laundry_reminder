@@ -28,6 +28,15 @@ export async function renderScan(app: HTMLElement, pid: string): Promise<void> {
       <button class="btn big" id="go" ${disabled ? "disabled" : ""}>${esc(tf("scanBtn", info.nickname))}</button>
       <p class="muted" id="msg">${reasonMsg ? esc(reasonMsg) : ""}</p>
     </div>`;
+  // Message board: only while a reminder event is active and a note exists.
+  if (info.hasActive && info.message) {
+    app.insertAdjacentHTML("beforeend", `
+      <div class="card message-board">
+        <h2>${icon("bell")}${esc(t("messageBoard"))}</h2>
+        <p class="muted">${esc(t("scanMessageTitle"))} · ${esc(info.nickname)}</p>
+        <blockquote>${esc(info.message)}</blockquote>
+      </div>`);
+  }
   if (disabled) return;
   app.querySelector("#go")!.addEventListener("click", async () => {
     const btn = app.querySelector("#go") as HTMLButtonElement;

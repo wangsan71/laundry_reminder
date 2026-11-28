@@ -16,6 +16,7 @@ interface PubUser {
   status: string;
   lang: string;
   qr_interval_min: number;
+  qr_message: string;
 }
 
 export function publicRoutes(db: AppDatabase, env: Env): Hono {
@@ -32,7 +33,7 @@ export function publicRoutes(db: AppDatabase, env: Env): Hono {
   });
 
   async function findUser(publicId: string): Promise<PubUser | undefined> {
-    return db.get<PubUser>("SELECT id, nickname, reminders_enabled, status, lang, qr_interval_min FROM users WHERE public_id = ?", [publicId]);
+    return db.get<PubUser>("SELECT id, nickname, reminders_enabled, status, lang, qr_interval_min, qr_message FROM users WHERE public_id = ?", [publicId]);
   }
 
   app.get("/r/:pid", async (c) => {
@@ -57,6 +58,8 @@ export function publicRoutes(db: AppDatabase, env: Env): Hono {
       triggerDisabled: disabledReason !== null,
       disabledReason,
       cooldownUntil,
+      hasActive: active,
+      message: u.qr_message ?? "",
     } satisfies ScanInfo);
   });
 

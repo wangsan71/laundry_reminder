@@ -5,6 +5,7 @@ data/
 .env
 .env.*
 !.env.example
+LOCAL-GUIDE.md
 *.sqlite
 *.sqlite-journal
 .wrangler/

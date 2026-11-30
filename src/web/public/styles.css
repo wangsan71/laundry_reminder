@@ -30,6 +30,10 @@ html, body, div, span, p, h1, h2, h3, header, nav, form, label, table, tr, td, t
   box-sizing: border-box;
 }
 html, body { margin: 0; padding: 0; }
+html {
+  touch-action: pan-x pan-y;
+  -webkit-text-size-adjust: 100%;
+}
 body {
   font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
   background: radial-gradient(1100px 380px at 50% -120px, #e4f2f4, var(--bg)) fixed;
@@ -173,7 +177,7 @@ header.app nav a.active, header.app nav a:hover { color: var(--cyan); font-weigh
 
 input:where(:not([type]), [type="text"], [type="password"], [type="email"], [type="number"], [type="search"]), select, textarea {
   width: 100%; padding: 12px; border: 1px solid var(--line); border-radius: 10px;
-  font-size: 15px; background: var(--card); color: var(--text);
+  font-size: 16px; background: var(--card); color: var(--text);
 }
 textarea { resize: vertical; min-height: 64px; font-family: inherit; }
 .message-board blockquote {

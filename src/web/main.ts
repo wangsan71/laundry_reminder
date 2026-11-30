@@ -145,4 +145,17 @@ async function boot(): Promise<void> {
   await route();
 }
 
+// iOS Safari ignores user-scalable=no for pinch; block it via gesture events.
+// Multi-finger touchmove is cancelled so trackpad/browser pinch cannot scale the page.
+for (const type of ["gesturestart", "gesturechange"]) {
+  document.addEventListener(type, (e) => e.preventDefault());
+}
+document.addEventListener(
+  "touchmove",
+  (e) => {
+    if (e.touches.length > 1) e.preventDefault();
+  },
+  { passive: false }
+);
+
 void boot();

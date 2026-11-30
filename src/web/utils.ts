@@ -7,6 +7,13 @@ export function fmtRemaining(fireAtSec: number): string {
   return tf("hoursLater", Math.max(1, Math.round(d / 3600)));
 }
 
+export function fmtClock(sec: number): string {
+  const s = Math.max(0, Math.floor(sec));
+  const mm = String(Math.floor(s / 60)).padStart(2, "0");
+  const ss = String(s % 60).padStart(2, "0");
+  return `${mm}:${ss}`;
+}
+
 export function fmtDateTime(tsSec: number): string {
   return new Date(tsSec * 1000).toLocaleString();
 }

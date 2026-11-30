@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { freshDb, insertUser, makeSubKeys, testEnv } from "./helpers.js";
 import { base64url, base64urlToBytes, hashPassword, makeSalt, utcDate } from "../src/server/util.js";
-import { consume, wouldAllow, blockedUntil } from "../src/server/services/ratelimit.js";
+import { consume, wouldAllow, blockedUntil, markSliding, slidingBlockedUntil } from "../src/server/services/ratelimit.js";
+import { fmtClock } from "../src/web/utils.js";
 import { buildNotification, createReminder, markDone, snooze, history, MIN_INTERVAL_MIN } from "../src/server/services/reminders.js";
 import { getSettings, patchSettings } from "../src/server/config.js";
 import { runDueReminders } from "../src/server/scheduler.js";
@@ -43,6 +44,23 @@ describe("ratelimit", () => {
     const db = freshDb();
     await consume(db, "a", 60);
     expect(await consume(db, "b", 60)).toBe(1);
+  });
+
+  it("sliding window blocks for the full interval from the mark", async () => {
+    const db = freshDb();
+    expect(await slidingBlockedUntil(db, "qr-win:x", 300)).toBeNull();
+    await markSliding(db, "qr-win:x");
+    const until = await slidingBlockedUntil(db, "qr-win:x", 300);
+    const left = until! - Math.floor(Date.now() / 1000);
+    expect(left).toBeLessThanOrEqual(300);
+    expect(left).toBeGreaterThanOrEqual(298);
+  });
+
+  it("sliding window expires and keys stay independent", async () => {
+    const db = freshDb();
+    await markSliding(db, "qr-win:x");
+    expect(await slidingBlockedUntil(db, "qr-win:x", 0)).toBeNull(); // zero-length window → already expired
+    expect(await slidingBlockedUntil(db, "qr-win:y", 300)).toBeNull();
   });
 });
 
@@ -195,5 +213,16 @@ describe("settings", () => {
 describe("i18n", () => {
   it("zh and en keys identical", () => {
     expect(Object.keys(en).sort()).toEqual(Object.keys(zh).sort());
+  });
+});
+
+describe("fmtClock", () => {
+  it("formats MM:SS with padding and clamps negatives", () => {
+    expect(fmtClock(0)).toBe("00:00");
+    expect(fmtClock(65)).toBe("01:05");
+    expect(fmtClock(300)).toBe("05:00");
+    expect(fmtClock(3600)).toBe("60:00");
+    expect(fmtClock(-5)).toBe("00:00");
+    expect(fmtClock(64.8)).toBe("01:04");
   });
 });

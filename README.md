@@ -41,6 +41,8 @@ npm run check               # tsc --noEmit
 npm run build:assets        # 前端 + 图标 + Service Worker
 ```
 
+界面语系固定为 **zh-CN（简体）+ en** 两套（`src/web/i18n.ts`）。所有新增/修改的用户可见字串必须同时更新两套字典（key 一致性有 `npm test` 保障），简体中文一律用字面简体，不做繁简转换。
+
 ## 部署
 
 - Cloudflare 免费方案：见 [docs/DEPLOY.md](docs/DEPLOY.md)（含 workers.dev 快速试用模式）

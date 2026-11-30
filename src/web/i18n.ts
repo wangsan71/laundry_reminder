@@ -93,6 +93,8 @@ export const zh = {
   emailInvalid: "邮箱格式不正确",
   rateLimited: "操作太频繁，请稍后再试。",
   cooldownMsg: "刚刚已经提醒过了，稍安勿躁。",
+  cooldownRemain: (s: string) => `还剩 ${s} 可再次提示`,
+  scanCooldownBtn: (s: string) => `✓ 下次再发送冷却 ${s}`,
   eventLimitMsg: "这次提醒的催促次数已用完。",
   offMsg: "对方已关闭扫码提醒。",
   unavailableMsg: "二维码无效或已刷新。",
@@ -239,6 +241,8 @@ export const en: Dict = {
   emailInvalid: "Invalid email format",
   rateLimited: "Too many actions, try again later.",
   cooldownMsg: "Just reminded — hang tight a few minutes.",
+  cooldownRemain: (s: string) => `${s} until you can nudge again`,
+  scanCooldownBtn: (s: string) => `✓ Cooldown ${s}`,
   eventLimitMsg: "Nudge limit for this reminder reached.",
   offMsg: "They turned QR reminders off.",
   unavailableMsg: "QR code invalid or refreshed.",
@@ -314,7 +318,7 @@ export function t(key: keyof Dict): string {
   return typeof v === "function" ? "" : v;
 }
 
-export function tf(key: "repeatFired" | "scanBtn" | "scanDoneMore" | "minutesLater" | "hoursLater" | "greeting", arg: number | string): string {
+export function tf(key: "repeatFired" | "scanBtn" | "scanDoneMore" | "minutesLater" | "hoursLater" | "greeting" | "cooldownRemain" | "scanCooldownBtn", arg: number | string): string {
   const fn = dicts[current][key] as (a: never) => string;
   return fn(arg as never);
 }

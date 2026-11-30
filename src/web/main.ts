@@ -4,7 +4,7 @@ import { state } from "./state.js";
 import { esc } from "./utils.js";
 import { disposeHome, renderHome } from "./pages/home.js";
 import { renderQr } from "./pages/qr.js";
-import { renderScan } from "./pages/scan.js";
+import { disposeScan, renderScan } from "./pages/scan.js";
 import { renderHistory } from "./pages/history.js";
 import { renderSettings } from "./pages/settings.js";
 import { renderAdmin } from "./pages/admin.js";
@@ -44,6 +44,7 @@ function isIOS(): boolean {
 
 async function route(): Promise<void> {
   disposeHome();
+  disposeScan();
   const hash = location.hash || "#/";
   app.classList.toggle("admin-wide", hash === "#/admin");
   const m = (p: RegExp) => hash.match(p);

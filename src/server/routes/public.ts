@@ -3,7 +3,7 @@ import { jsonBody } from "./body.js";
 import type { Env } from "../env.js";
 import type { AppDatabase } from "../db/types.js";
 import { getSettings } from "../config.js";
-import { blockedUntil, clientIp, consume, wouldAllow } from "../services/ratelimit.js";
+import { clientIp, consume, markSliding, slidingBlockedUntil } from "../services/ratelimit.js";
 import { verifyCaptcha } from "../services/captcha.js";
 import { countQrNudgesInEvent, fireQrNow, getActiveReminder } from "../services/reminders.js";
 import { now } from "../util.js";
@@ -51,7 +51,7 @@ export function publicRoutes(db: AppDatabase, env: Env): Hono {
     const active = activeRow !== undefined;
     const limit = Math.min(u.qr_event_limit, settings.qrEventLimit);
     const used = activeRow ? await countQrNudgesInEvent(db, u.id, activeRow.id) : 0;
-    const cooldownUntil = await blockedUntil(db, winKey, windowSec, 1);
+    const cooldownUntil = await slidingBlockedUntil(db, winKey, windowSec);
     let disabledReason: ScanInfo["disabledReason"] = null;
     if (u.reminders_enabled !== 1) disabledReason = "off";
     else if (!active) disabledReason = "no_active";
@@ -83,9 +83,9 @@ export function publicRoutes(db: AppDatabase, env: Env): Hono {
     const limit = Math.min(u.qr_event_limit, settings.qrEventLimit);
     const used = await countQrNudgesInEvent(db, u.id, activeRow.id);
     if (used >= limit) return c.json({ error: "event_limit" }, 429);
-    // Cooldown window (per QR code) — checked before captcha so
+    // Sliding cooldown window (per QR code) — checked before captcha so
     // repeated taps don't burn captcha tokens.
-    if (!(await wouldAllow(db, `qr-win:${pid}`, windowSec, 1))) {
+    if (await slidingBlockedUntil(db, `qr-win:${pid}`, windowSec)) {
       return c.json({ error: "cooldown" }, 429);
     }
 
@@ -95,8 +95,7 @@ export function publicRoutes(db: AppDatabase, env: Env): Hono {
     // Per-IP cap: one scanner can't hammer many accounts either.
     const ipCount = await consume(db, `qr-ip:${ip}`, 3600);
     if (ipCount > 10) return c.json({ error: "rate_limited" }, 429);
-    const winCount = await consume(db, `qr-win:${pid}`, windowSec);
-    if (winCount > 1) return c.json({ error: "cooldown" }, 429);
+    await markSliding(db, `qr-win:${pid}`);
 
     const origin = new URL(c.req.url).origin;
     const base = (env.APP_BASE_URL || origin).replace(/\/$/, "");

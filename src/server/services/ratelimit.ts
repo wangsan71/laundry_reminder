@@ -46,6 +46,29 @@ export async function blockedUntil(db: AppDatabase, key: string, windowSec: numb
   return windowStart + windowSec;
 }
 
+/**
+ * Sliding cooldown for limit-1 keys: `window_start` stores the timestamp of the
+ * last successful action, so the block always lasts the full window from that
+ * moment instead of ending at a fixed epoch-aligned boundary.
+ */
+export async function slidingBlockedUntil(db: AppDatabase, key: string, windowSec: number): Promise<number | null> {
+  const t = now();
+  const row = await db.get<{ last: number | null }>(
+    "SELECT MAX(window_start) AS last FROM rate_limits WHERE key = ?",
+    [key],
+  );
+  const last = row?.last ?? null;
+  if (last === null || last + windowSec <= t) return null;
+  return last + windowSec;
+}
+
+export async function markSliding(db: AppDatabase, key: string): Promise<void> {
+  await db.run(
+    "INSERT INTO rate_limits (key, window_start, count) VALUES (?, ?, 1) ON CONFLICT (key, window_start) DO UPDATE SET count = count + 1",
+    [key, now()],
+  );
+}
+
 export async function cleanupRateLimits(db: AppDatabase): Promise<void> {
   await db.run("DELETE FROM rate_limits WHERE window_start < ?", [now() - 86400]);
 }

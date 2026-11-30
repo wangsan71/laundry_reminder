@@ -85,7 +85,7 @@ export function userRoutes(db: AppDatabase, env: Env): Hono {
     }
     if (body.qrIntervalMin !== undefined) {
       const n = Math.round(Number(body.qrIntervalMin));
-      if (!Number.isFinite(n) || n < 1 || n > 24 * 60) return c.json({ error: "bad_minutes" }, 400);
+      if (!Number.isFinite(n) || n < 1 || n > 60) return c.json({ error: "bad_minutes" }, 400);
       await db.run("UPDATE users SET qr_interval_min = ? WHERE id = ?", [n, u.id]);
     }
     if (body.qrEventLimit !== undefined) {

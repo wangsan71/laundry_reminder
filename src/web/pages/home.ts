@@ -37,7 +37,7 @@ export async function renderHome(app: HTMLElement, go: (hash: string) => void): 
       <p class="muted">${esc(t("qrModeDesc"))}</p>
       <h3>${esc(t("intervalLabel"))}</h3>
       <div class="chips" id="rep-chips"></div>
-      <input type="number" id="rep-custom" min="1" max="1440" placeholder="${esc(t("customMinutes"))}" style="width:130px" />
+      <input type="number" id="rep-custom" min="1" max="60" placeholder="${esc(t("customMinutes"))}" style="width:130px" />
       <label for="qr-message">${esc(t("messageLabel"))}</label>
       <textarea id="qr-message" maxlength="200" rows="2" placeholder="${esc(t("messagePlaceholder"))}">${esc(me.qrMessage ?? "")}</textarea>
       <label for="qr-event-limit">${esc(t("qrEventLimitLabel"))}</label>
@@ -91,7 +91,7 @@ export async function renderHome(app: HTMLElement, go: (hash: string) => void): 
     const btn = e.currentTarget as HTMLButtonElement;
     btn.disabled = true;
     try {
-      const mins = customOr(app, "#rep-custom", chipsRep.get(), 1, 1440);
+      const mins = customOr(app, "#rep-custom", chipsRep.get(), 1, 60);
       const message = (app.querySelector("#qr-message") as HTMLTextAreaElement).value;
       const eventLimit = Math.round(Number((app.querySelector("#qr-event-limit") as HTMLInputElement).value) || 3);
       const r = await api.patch("/api/me", { qrIntervalMin: mins, qrMessage: message, qrEventLimit: eventLimit });

@@ -215,6 +215,8 @@ label { display: block; font-size: 13px; color: var(--muted); margin-block: 12px
 .qr-box { text-align: center; }
 .qr-box img { width: 240px; height: 240px; margin-block: 12px; }
 .scan-page { text-align: center; padding-block-start: 30px; }
+.scan-promo { text-align: center; margin-block: 14px; }
+.scan-promo a { color: var(--cyan); font-weight: 600; text-decoration: none; word-break: break-all; }
 .scan-page .nickname { font-size: 22px; font-weight: 700; margin-block: 10px 4px; }
 .scan-page .btn.big { margin-block-start: 26px; }
 

@@ -67,6 +67,10 @@ export async function renderScan(app: HTMLElement, pid: string): Promise<void> {
         <blockquote>${esc(info.message)}</blockquote>
       </div>`);
   }
+  // Acquisition: scanners are potential users — link them to sign-up.
+  const origin = window.location.origin;
+  app.insertAdjacentHTML("beforeend", `
+    <p class="muted scan-promo">${esc(t("scanPromoPre"))}<a href="${origin}/#/register">${esc(t("scanPromoLink"))}</a>${esc(t("scanPromoPost"))}</p>`);
   if (disabled) {
     if (inCooldown) {
       const msg = app.querySelector("#msg") as HTMLElement;

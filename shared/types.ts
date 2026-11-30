@@ -15,8 +15,9 @@ export interface MeResponse {
   publicId: string;
   subscriptions: number;
   createdAt: number;
-  qrMode: ReminderKind;
   qrIntervalMin: number;
+  qrMessage: string;
+  qrEventLimit: number;
 }
 
 export interface ActiveReminder {
@@ -45,14 +46,17 @@ export interface ConfigResponse {
   captchaSitekey: string | null;
   defaults: { onceMin: number; repeatMin: number };
   minIntervalMin: number;
+  qrEventMax: number;
 }
 
 export interface ScanInfo {
   nickname: string;
   remindersEnabled: boolean;
   triggerDisabled: boolean;
-  disabledReason: "off" | "daily_limit" | "cooldown" | "unavailable" | null;
+  disabledReason: "off" | "event_limit" | "cooldown" | "no_active" | "unavailable" | null;
   cooldownUntil: number | null;
+  hasActive: boolean;
+  message: string;
 }
 
 export interface ApiError {

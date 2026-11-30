@@ -3,8 +3,8 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { Jimp } from "jimp";
 
-const BG = { r: 16, g: 118, b: 205 }; // laundry blue
-const FG = { r: 255, g: 255, b: 255 };
+const BG = { r: 70, g: 172, b: 194 }; // Pacific Blue #46ACC2
+const FG = { r: 250, g: 250, b: 255 }; // Ghost White #FAFAFF
 
 function drawIcon(size, { fullBleed = false }) {
   const img = new Jimp({ width: size, height: size, color: 0x00000000 });

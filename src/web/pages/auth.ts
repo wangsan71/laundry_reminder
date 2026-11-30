@@ -23,8 +23,6 @@ function form(mode: "login" | "register", withExtra: boolean) {
           ${withExtra ? `
           <label>${esc(t("nickname"))}</label>
           <input name="nickname" type="text" required />
-          <label>${esc(t("emailOptional"))}</label>
-          <input name="email" type="email" autocomplete="email" />
           ` : ""}
           <label>${esc(t("password"))}</label>
           <input name="password" type="password" autocomplete="${mode === "login" ? "current-password" : "new-password"}" required />
@@ -35,8 +33,9 @@ function form(mode: "login" | "register", withExtra: boolean) {
         <p style="margin-top:14px">
           ${withExtra
             ? `<a href="#/login">${esc(t("haveAccount"))}</a>`
-            : `<a href="#/register">${esc(t("noAccount"))}</a> · <a href="#/forgot">${esc(t("forgotPassword"))}</a>`}
+            : `<a href="#/register">${esc(t("noAccount"))}</a>`}
         </p>
+        ${withExtra ? "" : `<p class="muted" style="margin-top:8px">${esc(t("forgotHint"))}</p>`}
       </div>`;
     const pw = app.querySelector('input[name="password"]') as HTMLInputElement;
     if (withExtra) {
@@ -83,29 +82,6 @@ async function loadMe(go: (hash: string) => void): Promise<void> {
     state.me = r.data as never;
     go("#/home");
   }
-}
-
-export async function renderForgot(app: HTMLElement, go: (hash: string) => void): Promise<void> {
-  app.innerHTML = `
-    <div class="card">
-      <h2>${esc(t("forgotPassword"))}</h2>
-      <form id="f">
-        <label>${esc(t("username"))}</label>
-        <input name="username" required />
-        <div class="error-text" id="err"></div>
-        <button class="btn big" type="submit">${esc(t("sendResetLink"))}</button>
-      </form>
-      <p class="ok-text" id="ok" style="display:none">${esc(t("resetLinkSent"))}</p>
-    </div>`;
-  (app.querySelector("#f") as HTMLFormElement).addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const fd = new FormData(e.target as HTMLFormElement);
-    const captcha = await solveCaptcha(state.cfg?.captchaSitekey ?? null).catch(() => "");
-    const r = await api.post("/api/auth/forgot", { username: fd.get("username"), captcha });
-    (app.querySelector("#ok") as HTMLElement).style.display = r.ok ? "block" : "none";
-    if (!r.ok) (app.querySelector("#err") as HTMLElement).textContent = errorText(r.status, (r.data as { error?: string }).error ?? "");
-  });
-  void go;
 }
 
 export async function renderReset(app: HTMLElement, go: (hash: string) => void, token: string): Promise<void> {

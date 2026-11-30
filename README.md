@@ -16,8 +16,8 @@ A minimal laundry-pickup reminder PWA. Installable to the home screen (iOS 16.4+
   - **留言板**：留一句话（如「衣服在 3 号洗衣机」），扫码者在有进行中提醒时可见
 - **真·关屏通知**：服务端 Web Push（VAPID / RFC 8291/8292），iPhone 加主屏幕后锁屏可达；未开通知时首页引导去设置
 - **多设备同步**：一台设备确认取衣，所有设备停止
-- **管理面板** `/admin`：注册上限（每日/总量）、每次事件催促上限、用户管理（停用/删除/重置二维码）、分类监控
-- 简体中文 / English（默认简中）；账号+密码注册（强度提示条），邮箱选填供找回密码
+- **管理面板** `/admin`：注册上限（每日/总量）、每次事件催促上限、用户管理（停用/删除/重置二维码/重置密码）、分类监控
+- 简体中文 / English（默认简中）；账号+密码注册（强度提示条），登录后可在设置页自行修改密码。忘记密码不提供自助找回，请联系管理员在后台重置
 
 技术栈：Vite + TypeScript（无框架）+ Service Worker 前端；Hono 后端双运行时——Cloudflare Workers（D1 + Cron Triggers）或 Node.js 20+（SQLite），共用同一份 migrations；`@block65/webcrypto-web-push` 推送；Turnstile / hCaptcha 可切换；Vitest（真实 SQLite）+ 端到端冒烟测试。
 

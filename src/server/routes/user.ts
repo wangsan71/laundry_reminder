@@ -2,8 +2,9 @@ import { Hono } from "hono";
 import { jsonBody } from "./body.js";
 import type { Env } from "../env.js";
 import type { AppDatabase } from "../db/types.js";
-import { getSessionUser, type UserRow } from "../auth.js";
+import { getSessionUser, updatePassword, verifyPasswordForUser, type UserRow } from "../auth.js";
 import { getSettings } from "../config.js";
+import { clientIp, consume } from "../services/ratelimit.js";
 import { now, randomToken } from "../util.js";
 import { sendToUser } from "../services/push.js";
 import {
@@ -44,14 +45,14 @@ export function userRoutes(db: AppDatabase, env: Env): Hono {
     c.set("user" as never, user as never);
     await next();
   };
-  for (const p of ["/me", "/push/*", "/reminders/*", "/history", "/qr/*"]) app.use(p, guard as never);
+  for (const p of ["/me", "/me/*", "/push/*", "/reminders/*", "/history", "/qr/*"]) app.use(p, guard as never);
 
   const getUser = (c: any): UserRow => c.get("user" as never);
 
   app.get("/me", (c) => {
     const u = getUser(c);
     const body: MeResponse = {
-      username: u.username, nickname: u.nickname, email: u.email,
+      username: u.username, nickname: u.nickname,
       lang: u.lang === "en" ? "en" : "zh-CN",
       remindersEnabled: u.reminders_enabled === 1,
       accountStatus: u.status === "disabled" ? "disabled" : "active",
@@ -65,7 +66,7 @@ export function userRoutes(db: AppDatabase, env: Env): Hono {
 
   app.patch("/me", async (c) => {
     const u = getUser(c);
-    const body = await jsonBody<{ nickname?: string; lang?: Lang; remindersEnabled?: boolean; email?: string; qrIntervalMin?: number; qrMessage?: string }>(c);
+    const body = await jsonBody<{ nickname?: string; lang?: Lang; remindersEnabled?: boolean; qrIntervalMin?: number; qrMessage?: string }>(c);
     if (body.nickname !== undefined) {
       const n = body.nickname.trim();
       if (n.length < 1 || n.length > 24) return c.json({ error: "bad_nickname" }, 400);
@@ -77,11 +78,6 @@ export function userRoutes(db: AppDatabase, env: Env): Hono {
     if (body.remindersEnabled !== undefined) {
       await db.run("UPDATE users SET reminders_enabled = ? WHERE id = ?", [body.remindersEnabled ? 1 : 0, u.id]);
     }
-    if (body.email !== undefined) {
-      const e = body.email.trim();
-      if (e && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)) return c.json({ error: "bad_email" }, 400);
-      await db.run("UPDATE users SET email = ? WHERE id = ?", [e || null, u.id]);
-    }
     if (body.qrIntervalMin !== undefined) {
       const n = Math.round(Number(body.qrIntervalMin));
       if (!Number.isFinite(n) || n < 1 || n > 60) return c.json({ error: "bad_minutes" }, 400);
@@ -91,6 +87,23 @@ export function userRoutes(db: AppDatabase, env: Env): Hono {
       const m = body.qrMessage.trim().slice(0, 200);
       await db.run("UPDATE users SET qr_message = ? WHERE id = ?", [m, u.id]);
     }
+    return c.json({ ok: true });
+  });
+
+  app.post("/me/password", async (c) => {
+    const u = getUser(c);
+    const body = await jsonBody<{ oldPassword?: string; newPassword?: string }>(c);
+    const next = body.newPassword ?? "";
+    if (next.length < 1 || next.length > 128) return c.json({ error: "bad_password" }, 400);
+    const ip = clientIp(c);
+    // Verifies a secret, so treat it like a credential oracle.
+    const count = await consume(db, `chpw:${u.id}:${ip}`, 900);
+    if (count > 5) return c.json({ error: "rate_limited" }, 429);
+    if (!(await verifyPasswordForUser(u, body.oldPassword ?? ""))) {
+      return c.json({ error: "wrong_password" }, 401);
+    }
+    await updatePassword(db, u.id, next);
+    await db.run("DELETE FROM sessions WHERE user_id = ? AND is_admin = 0", [u.id]); // log out everywhere
     return c.json({ ok: true });
   });
 

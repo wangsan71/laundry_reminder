@@ -13,7 +13,7 @@
   第 5 節 Turnstile 試用期可先跳過（`CAPTCHA_PROVIDER` 填 `none`）。
   **注意：workers.dev 在中國大陸不可達**，試用請用海外網路/代理；正式給大陸使用者前必須切換模式 B。
 - **模式 B：正式上線**——自備域名（Nameserver 指向 Cloudflare），完整執行第 0～9 節，
-  Turnstile 與 DirectMail 建議都啟用。
+  Turnstile 建議啟用。
 
 ## 0. 取得程式碼
 
@@ -81,7 +81,7 @@ npx wrangler secret put VAPID_SUBJECT
 npx wrangler secret put ADMIN_PASSWORD
 ```
 
-`APP_BASE_URL` 填正式網址（含 https://、不含尾斜線），供推播點擊跳轉與重設郵件連結：
+`APP_BASE_URL` 填正式網址（含 https://、不含尾斜線），供推播點擊跳轉與管理員核發的重設連結：
 
 ```
 npx wrangler secret put APP_BASE_URL
@@ -102,32 +102,13 @@ npx wrangler secret put CAPTCHA_PROVIDER
 ```
 （值填 `turnstile`。若暫不啟用可填 `none`，但註冊與掃碼將只靠頻率限制。）
 
-## 6. 密碼重設郵件（選填，可之後補）
-
-阿里雲 DirectMail（需實名認證）：開通服務 → 建立發信地址（如 noreply@mail.你的域名）→ 在 Cloudflare DNS 補齊 DM 要求的所有 SPF/DKIM/MX 記錄 → 建立 SMTP AccessKey。然後：
-
-```
-npx wrangler secret put DIRECTMAIL_ACCESS_KEY_ID
-```
-```
-npx wrangler secret put DIRECTMAIL_ACCESS_KEY_SECRET
-```
-```
-npx wrangler secret put DIRECTMAIL_ACCOUNT_NAME
-```
-```
-npx wrangler secret put DIRECTMAIL_REGION_ID
-```
-
-未設定時，重設連結只印在 Worker log（`npx wrangler tail` 可見），不影響其他功能。
-
-## 7. 建置並部署
+## 6. 建置並部署
 
 ```
 npm run deploy:worker
 ```
 
-## 8. 綁定自訂域名
+## 7. 綁定自訂域名
 
 ```
 npx wrangler versions upload
@@ -136,7 +117,7 @@ npx wrangler versions upload
 
 驗證 cron 已註冊：Dashboard → Workers → laundry-reminder → Settings → Triggers，應看到 `* * * * *`。
 
-## 9. 煙霧測試清單（全部要過）
+## 8. 煙霧測試清單（全部要過）
 
 1. `curl https://你的域名/healthz` → `{"ok":true,"runtime":"worker"}`
 2. 瀏覽器開 `https://你的域名/` → 註冊頁面可見（簡體中文）

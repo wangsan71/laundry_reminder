@@ -16,7 +16,7 @@ Web Push 硬性要求 **域名 + HTTPS**，純 IP 不行。家用環境需解決
 - [ ] 一個域名（A 記錄指向你的公網 IP，或 DDNS 記錄）
 - [ ] 域名託管在阿里雲 DNS（Caddy 用其 API 自動簽 TLS 證書，避開 80/443）→ 建立 AccessKey（僅 DNS 權限）
 - [ ] 伺服器：Linux + Docker ≥ 24 + docker compose plugin v2
-- [ ] （選）Turnstile 帳號做註冊驗證碼；（選）阿里雲 DirectMail 做重設郵件
+- [ ] （選）Turnstile 帳號做註冊驗證碼
 
 ## B. 部署步驟
 
@@ -40,7 +40,7 @@ cp .env.example .env
 - `ADMIN_PASSWORD`：自行設定管理密碼
 - `APP_BASE_URL=https://你的域名:8443`（端口按方案 1 的選擇填；443 可用就省略端口）
 - `DB_PATH=/data/app.sqlite`（保持預設，容器內路徑）
-- Captcha / DirectMail 段落選填留空
+- Captcha 段落選填留空
 
 3. 編輯 `Caddyfile`：把 `app.example.com` 換成你的域名（端口與 APP_BASE_URL 一致）。若 443 可用，直接用檔案底部註解那段（自動 HTTPS）。
 

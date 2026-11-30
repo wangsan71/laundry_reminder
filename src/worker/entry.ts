@@ -16,11 +16,6 @@ interface WorkerBindings {
   TURNSTILE_SECRET_KEY?: string;
   HCAPTCHA_SITE_KEY?: string;
   HCAPTCHA_SECRET_KEY?: string;
-  DIRECTMAIL_ACCESS_KEY_ID?: string;
-  DIRECTMAIL_ACCESS_KEY_SECRET?: string;
-  DIRECTMAIL_ACCOUNT_NAME?: string;
-  DIRECTMAIL_NICKNAME?: string;
-  DIRECTMAIL_REGION_ID?: string;
 }
 
 let cached: { app: Hono; env: Env } | null = null;

@@ -10,19 +10,13 @@ export interface Env {
   VAPID_PRIVATE_KEY: string; // JWK "d" value (base64url)
   VAPID_SUBJECT: string; // e.g. "mailto:admin@example.com"
   ADMIN_PASSWORD: string;
-  APP_BASE_URL?: string; // e.g. https://app.example.com (for reset links)
+  APP_BASE_URL?: string; // e.g. https://app.example.com (push click URLs, admin reset links)
 
   CAPTCHA_PROVIDER?: "turnstile" | "hcaptcha" | "none";
   TURNSTILE_SITE_KEY?: string;
   TURNSTILE_SECRET_KEY?: string;
   HCAPTCHA_SITE_KEY?: string;
   HCAPTCHA_SECRET_KEY?: string;
-
-  DIRECTMAIL_ACCESS_KEY_ID?: string;
-  DIRECTMAIL_ACCESS_KEY_SECRET?: string;
-  DIRECTMAIL_ACCOUNT_NAME?: string; // sender address e.g. noreply@mail.example.com
-  DIRECTMAIL_NICKNAME?: string;
-  DIRECTMAIL_REGION_ID?: string;
 
   RUNTIME: "worker" | "node";
 }

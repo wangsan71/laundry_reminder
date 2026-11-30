@@ -56,7 +56,7 @@ export function errorText(status: number, code: string): string {
     case "captcha_failed": return t("captchaFailed");
     case "bad_username": return t("badUsername");
     case "bad_nickname": return t("badNickname");
-    case "bad_email": return t("badEmail");
+    case "wrong_password": return t("wrongPassword");
     case "unauthorized": return t("login");
     default: return `error: ${code}`;
   }

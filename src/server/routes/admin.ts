@@ -3,13 +3,13 @@ import { getCookie } from "hono/cookie";
 import type { Env } from "../env.js";
 import type { AppDatabase } from "../db/types.js";
 import {
-  checkAdminPassword, createSession, destroySession, isAdminSession, setSessionCookie,
+  checkAdminPassword, createSession, destroySession, isAdminSession, setSessionCookie, updatePassword,
 } from "../auth.js";
 import { getSettings, patchSettings, type Settings } from "../config.js";
 import { clientIp, consume } from "../services/ratelimit.js";
 import { jsonBody } from "./body.js";
 import { verifyCaptcha } from "../services/captcha.js";
-import { now, randomToken } from "../util.js";
+import { now, randomToken, sha256Hex } from "../util.js";
 
 export function adminRoutes(db: AppDatabase, env: Env): Hono {
   const app = new Hono();
@@ -147,6 +147,31 @@ export function adminRoutes(db: AppDatabase, env: Env): Hono {
     const pid = randomToken(12);
     await db.run("UPDATE users SET public_id = ? WHERE id = ?", [pid, u.id]);
     return c.json({ ok: true, publicId: pid });
+  });
+
+  // Password recovery is admin-issued and delivered out of band: no email.
+  app.post("/users/:id/set-password", async (c) => {
+    const u = await loadUser(c);
+    if (!u) return c.json({ error: "not_found" }, 404);
+    const body = await jsonBody<{ password?: string }>(c);
+    const password = body.password ?? "";
+    if (password.length < 1 || password.length > 128) return c.json({ error: "bad_password" }, 400);
+    await updatePassword(db, u.id, password);
+    await db.run("DELETE FROM sessions WHERE user_id = ? AND is_admin = 0", [u.id]); // log out everywhere
+    return c.json({ ok: true });
+  });
+
+  // Single-use reset link, valid 24h: hand-offs happen in person, so the old
+  // self-service 30-minute window would just force re-issuing.
+  app.post("/users/:id/reset-link", async (c) => {
+    const u = await loadUser(c);
+    if (!u) return c.json({ error: "not_found" }, 404);
+    const token = randomToken(32);
+    await db.run("INSERT INTO password_resets (user_id, token_hash, expires_at) VALUES (?, ?, ?)", [
+      u.id, await sha256Hex(token), now() + 24 * 3600,
+    ]);
+    const base = (env.APP_BASE_URL || new URL(c.req.url).origin).replace(/\/$/, "");
+    return c.json({ ok: true, link: `${base}/#/reset?token=${token}` });
   });
 
   return app;

@@ -175,7 +175,7 @@ header.app nav a.active, header.app nav a:hover { color: var(--cyan); font-weigh
 .mode:active { transform: scale(.97); }
 .mode:has(:focus-visible) { outline: 2px solid var(--cyan); outline-offset: 2px; }
 
-input:where(:not([type]), [type="text"], [type="password"], [type="email"], [type="number"], [type="search"]), select, textarea {
+input:where(:not([type]), [type="text"], [type="password"], [type="number"], [type="search"]), select, textarea {
   width: 100%; padding: 12px; border: 1px solid var(--line); border-radius: 10px;
   font-size: 16px; background: var(--card); color: var(--text);
 }

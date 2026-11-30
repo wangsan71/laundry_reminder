@@ -36,7 +36,6 @@ export async function renderSettings(app: HTMLElement, rerender: () => void): Pr
       </div>
       <h3>${esc(t("profile"))}</h3>
       <input id="nick" value="${esc(me.nickname)}" maxlength="24" />
-      <input id="email" style="margin-top:10px" type="email" placeholder="${esc(t("emailOptional"))}" value="${esc(me.email ?? "")}" />
       <label>${esc(t("langLabel"))}</label>
       <select id="lang">
         <option value="zh-CN" ${getLang() === "zh-CN" ? "selected" : ""}>简体中文</option>
@@ -44,6 +43,15 @@ export async function renderSettings(app: HTMLElement, rerender: () => void): Pr
       </select>
       <div class="error-text" id="perr"></div>
       <button class="btn" id="save" style="margin-top:12px">${esc(t("save"))}</button>
+    </div>
+    <div class="card">
+      <h3>${esc(t("changePassword"))}</h3>
+      <label>${esc(t("oldPassword"))}</label>
+      <input id="oldpw" type="password" autocomplete="current-password" />
+      <label style="margin-top:10px">${esc(t("newPassword"))}</label>
+      <input id="newpw" type="password" autocomplete="new-password" />
+      <div class="error-text" id="pwerr"></div>
+      <button class="btn" id="chpw" style="margin-top:12px">${esc(t("save"))}</button>
     </div>`;
 
   const pushstate = app.querySelector("#pushstate") as HTMLElement;
@@ -88,15 +96,30 @@ export async function renderSettings(app: HTMLElement, rerender: () => void): Pr
     const err = app.querySelector("#perr") as HTMLElement;
     err.textContent = "";
     const nickname = (app.querySelector("#nick") as HTMLInputElement).value.trim();
-    const email = (app.querySelector("#email") as HTMLInputElement).value.trim();
     const lang = (app.querySelector("#lang") as HTMLSelectElement).value as Lang;
-    const r = await api.patch("/api/me", { nickname, email, lang });
+    const r = await api.patch("/api/me", { nickname, lang });
     if (!r.ok) {
-      err.textContent = errorText(r.status, (r.data as { error?: string }).error ?? "bad_email");
+      err.textContent = errorText(r.status, (r.data as { error?: string }).error ?? "");
       return;
     }
     setLang(lang);
     (err as HTMLElement).textContent = t("saved");
     (err as HTMLElement).style.color = "var(--ok)";
+  });
+
+  app.querySelector("#chpw")!.addEventListener("click", async () => {
+    const err = app.querySelector("#pwerr") as HTMLElement;
+    err.textContent = "";
+    const oldPassword = (app.querySelector("#oldpw") as HTMLInputElement).value;
+    const newPassword = (app.querySelector("#newpw") as HTMLInputElement).value;
+    const r = await api.post("/api/me/password", { oldPassword, newPassword });
+    if (!r.ok) {
+      err.textContent = errorText(r.status, (r.data as { error?: string }).error ?? "wrong_password");
+      return;
+    }
+    // The server drops every session on success, so sign the user back in.
+    state.me = null;
+    location.hash = "#/login";
+    alert(t("passwordChanged"));
   });
 }

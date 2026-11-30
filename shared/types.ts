@@ -8,7 +8,6 @@ export type ReminderStatus = "armed" | "repeating" | "done" | "stopped";
 export interface MeResponse {
   username: string;
   nickname: string;
-  email: string | null;
   lang: Lang;
   remindersEnabled: boolean;
   accountStatus: "active" | "disabled";

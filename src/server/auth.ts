@@ -24,15 +24,15 @@ const ADMIN_SESSION_HOURS = 12;
 
 export async function createUser(
   db: AppDatabase,
-  input: { username: string; password: string; nickname: string; email: string | null },
+  input: { username: string; password: string; nickname: string },
 ): Promise<UserRow> {
   const salt = makeSalt();
   const pwHash = await hashPassword(input.password, salt);
   const t = now();
   const publicId = randomToken(12); // ~144 bits, URL-safe
   await db.run(
-    "INSERT INTO users (username, pw_hash, salt, email, nickname, public_id, reminders_enabled, status, lang, created_at) VALUES (?, ?, ?, ?, ?, ?, 1, 'active', 'zh-CN', ?)",
-    [input.username, pwHash, salt, input.email, input.nickname, publicId, t],
+    "INSERT INTO users (username, pw_hash, salt, nickname, public_id, reminders_enabled, status, lang, created_at) VALUES (?, ?, ?, ?, ?, 1, 'active', 'zh-CN', ?)",
+    [input.username, pwHash, salt, input.nickname, publicId, t],
   );
   const row = await db.get<UserRow>("SELECT * FROM users WHERE username = ?", [input.username]);
   if (!row) throw new Error("user creation failed");

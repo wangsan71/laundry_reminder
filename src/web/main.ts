@@ -8,7 +8,7 @@ import { disposeScan, renderScan } from "./pages/scan.js";
 import { renderHistory } from "./pages/history.js";
 import { renderSettings } from "./pages/settings.js";
 import { renderAdmin } from "./pages/admin.js";
-import { renderForgot, renderLogin, renderRegister, renderReset } from "./pages/auth.js";
+import { renderLogin, renderRegister, renderReset } from "./pages/auth.js";
 import { enablePush, getState, isStandalone } from "./push.js";
 
 const app = document.getElementById("app")!;
@@ -63,7 +63,7 @@ async function route(): Promise<void> {
     return;
   }
 
-  if (!state.me && hash !== "#/" && !m(/^#\/(login|register|forgot|reset)/)) {
+  if (!state.me && hash !== "#/" && !m(/^#\/(login|register|reset)/)) {
     go("#/login");
     return;
   }
@@ -78,7 +78,6 @@ async function route(): Promise<void> {
     page = "home";
   } else if (hash === "#/login") page = "login";
   else if (hash === "#/register") page = "register";
-  else if (hash === "#/forgot") page = "forgot";
   else if (m(/^#\/reset/)) page = "reset";
   else if (hash === "#/qr") page = "qr";
   else if (hash === "#/history") page = "history";
@@ -96,7 +95,6 @@ async function route(): Promise<void> {
   switch (page) {
     case "login": await renderLogin(el, go); break;
     case "register": await renderRegister(el, go); break;
-    case "forgot": await renderForgot(el, go); break;
     case "reset": {
       const token = new URLSearchParams(hash.split("?")[1] ?? "").get("token") ?? "";
       await renderReset(el, go, token);

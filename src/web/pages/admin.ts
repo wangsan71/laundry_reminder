@@ -1,6 +1,6 @@
 import { api } from "../api.js";
 import { t } from "../i18n.js";
-import { esc } from "../utils.js";
+import { esc, errorText } from "../utils.js";
 import { solveCaptcha } from "../captcha.js";
 import { state } from "../state.js";
 import type { Settings } from "../../server/config.js";
@@ -120,15 +120,18 @@ async function tabUsers(body: HTMLElement, page: number, q: string): Promise<voi
     <div class="card">
       <form id="sf"><input id="q" placeholder="${esc(t("usersSearch"))}" value="${esc(q)}" /></form>
       <table class="admin">
-        <tr><th>${esc(t("username"))}</th><th>${esc(t("nickname"))}</th><th>🔔</th><th>●</th><th></th></tr>
+        <tr><th>${esc(t("username"))}</th><th>${esc(t("nickname"))}</th><th>${esc(t("colEmail"))}</th><th>🔔</th><th>●</th><th></th></tr>
         ${d.users.map((u) => `
           <tr>
             <td>${esc(u.username)}</td>
             <td>${esc(u.nickname)}</td>
+            <td class="muted">${esc(u.email ?? "—")}</td>
             <td>${u.subscriptions}</td>
             <td>${u.status === "active" ? "✓" : "✕"}</td>
             <td class="btn-row">
               <button class="btn small ghost" data-act="${u.status === "active" ? "disable" : "enable"}" data-id="${u.id}">${esc(t(u.status === "active" ? "disable" : "enable"))}</button>
+              <button class="btn small ghost" data-act="setpw" data-id="${u.id}">${esc(t("setPassword"))}</button>
+              <button class="btn small ghost" data-act="link" data-id="${u.id}">${esc(t("makeResetLink"))}</button>
               <button class="btn small ghost" data-act="qr" data-id="${u.id}">${esc(t("resetQr"))}</button>
               <button class="btn small danger" data-act="del" data-id="${u.id}">${esc(t("del"))}</button>
             </td>
@@ -151,6 +154,19 @@ async function tabUsers(body: HTMLElement, page: number, q: string): Promise<voi
     const id = Number(b.dataset.id);
     const act = b.dataset.act;
     if (act === "del" && !confirm(t("confirmDel"))) return;
+    if (act === "setpw") {
+      const pw = prompt(t("setPasswordPrompt"));
+      if (pw === null) return;
+      const r = await api.post(`/api/admin/users/${id}/set-password`, { password: pw });
+      if (!r.ok) alert(errorText(r.status, (r.data as { error?: string }).error ?? ""));
+      else alert(t("passwordSet"));
+    }
+    if (act === "link") {
+      const r = await api.post<{ link?: string }>(`/api/admin/users/${id}/reset-link`);
+      const link = r.ok ? (r.data as { link?: string }).link ?? "" : "";
+      if (link) prompt(t("resetLinkCopy"), link); // prompt() keeps it selectable without clipboard permissions
+      else alert(errorText(r.status, (r.data as { error?: string }).error ?? ""));
+    }
     if (act === "disable") await api.post(`/api/admin/users/${id}/disable`);
     if (act === "enable") await api.post(`/api/admin/users/${id}/enable`);
     if (act === "qr") await api.post(`/api/admin/users/${id}/reset-qr`);

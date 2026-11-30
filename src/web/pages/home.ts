@@ -40,11 +40,6 @@ export async function renderHome(app: HTMLElement, go: (hash: string) => void): 
       <input type="number" id="rep-custom" min="1" max="60" placeholder="${esc(t("customMinutes"))}" style="width:130px" />
       <label for="qr-message">${esc(t("messageLabel"))}</label>
       <textarea id="qr-message" maxlength="200" rows="2" placeholder="${esc(t("messagePlaceholder"))}">${esc(me.qrMessage ?? "")}</textarea>
-      <label for="qr-event-limit">${esc(t("qrEventLimitLabel"))}</label>
-      <div class="btn-row">
-        <input type="number" id="qr-event-limit" min="1" max="${state.cfg?.qrEventMax ?? 3}" value="${me.qrEventLimit ?? 3}" style="width:110px" />
-        <span class="muted">${esc(tf("qrEventMaxHint", state.cfg?.qrEventMax ?? 3))}</span>
-      </div>
       <div class="btn-row" style="margin-top:12px">
         <button class="btn" id="qrmode-save">${esc(t("saveQrMode"))}</button>
       </div>
@@ -93,10 +88,9 @@ export async function renderHome(app: HTMLElement, go: (hash: string) => void): 
     try {
       const mins = customOr(app, "#rep-custom", chipsRep.get(), 1, 60);
       const message = (app.querySelector("#qr-message") as HTMLTextAreaElement).value;
-      const eventLimit = Math.round(Number((app.querySelector("#qr-event-limit") as HTMLInputElement).value) || 3);
-      const r = await api.patch("/api/me", { qrIntervalMin: mins, qrMessage: message, qrEventLimit: eventLimit });
+      const r = await api.patch("/api/me", { qrIntervalMin: mins, qrMessage: message });
       if (!r.ok) { err.textContent = errorText(r.status, (r.data as { error?: string }).error ?? ""); return; }
-      if (state.me) { state.me.qrIntervalMin = mins; state.me.qrMessage = message.trim().slice(0, 200); state.me.qrEventLimit = eventLimit; }
+      if (state.me) { state.me.qrIntervalMin = mins; state.me.qrMessage = message.trim().slice(0, 200); }
       err.textContent = t("saved");
       err.style.color = "var(--cyan)";
     } finally {

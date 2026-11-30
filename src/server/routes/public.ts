@@ -17,26 +17,23 @@ interface PubUser {
   lang: string;
   qr_interval_min: number;
   qr_message: string;
-  qr_event_limit: number;
 }
 
 export function publicRoutes(db: AppDatabase, env: Env): Hono {
   const app = new Hono();
 
   app.get("/config", async (c) => {
-    const settings = await getSettings(db);
     const sitekey = env.CAPTCHA_PROVIDER === "hcaptcha" ? env.HCAPTCHA_SITE_KEY : env.TURNSTILE_SITE_KEY;
     return c.json({
       vapidPublicKey: env.VAPID_PUBLIC_KEY,
       captchaSitekey: sitekey ?? null,
       defaults: { onceMin: 45, repeatMin: 5 },
       minIntervalMin: 1,
-      qrEventMax: settings.qrEventLimit,
     });
   });
 
   async function findUser(publicId: string): Promise<PubUser | undefined> {
-    return db.get<PubUser>("SELECT id, nickname, reminders_enabled, status, lang, qr_interval_min, qr_message, qr_event_limit FROM users WHERE public_id = ?", [publicId]);
+    return db.get<PubUser>("SELECT id, nickname, reminders_enabled, status, lang, qr_interval_min, qr_message FROM users WHERE public_id = ?", [publicId]);
   }
 
   app.get("/r/:pid", async (c) => {
@@ -49,7 +46,7 @@ export function publicRoutes(db: AppDatabase, env: Env): Hono {
     const winKey = `qr-win:${c.req.param("pid")}`;
     const activeRow = await getActiveReminder(db, u.id);
     const active = activeRow !== undefined;
-    const limit = Math.min(u.qr_event_limit, settings.qrEventLimit);
+    const limit = settings.qrEventLimit;
     const used = activeRow ? await countQrNudgesInEvent(db, u.id, activeRow.id) : 0;
     const cooldownUntil = await slidingBlockedUntil(db, winKey, windowSec);
     let disabledReason: ScanInfo["disabledReason"] = null;
@@ -80,7 +77,7 @@ export function publicRoutes(db: AppDatabase, env: Env): Hono {
 
     const activeRow = await getActiveReminder(db, u.id);
     if (!activeRow) return c.json({ error: "no_active" }, 403);
-    const limit = Math.min(u.qr_event_limit, settings.qrEventLimit);
+    const limit = settings.qrEventLimit;
     const used = await countQrNudgesInEvent(db, u.id, activeRow.id);
     if (used >= limit) return c.json({ error: "event_limit" }, 429);
     // Sliding cooldown window (per QR code) — checked before captcha so

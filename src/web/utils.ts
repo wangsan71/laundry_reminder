@@ -38,7 +38,6 @@ export function errorText(status: number, code: string): string {
     case "rate_limited": return t("rateLimited");
     case "cooldown": return t("cooldownMsg");
     case "event_limit": return t("eventLimitMsg");
-    case "bad_event_limit": return t("eventLimitMsg");
     case "reminders_off": return t("offMsg");
     case "no_active": return t("noActiveMsg");
     case "active_exists": return t("activeExists");

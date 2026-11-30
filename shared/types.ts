@@ -17,7 +17,6 @@ export interface MeResponse {
   createdAt: number;
   qrIntervalMin: number;
   qrMessage: string;
-  qrEventLimit: number;
 }
 
 export interface ActiveReminder {
@@ -46,7 +45,6 @@ export interface ConfigResponse {
   captchaSitekey: string | null;
   defaults: { onceMin: number; repeatMin: number };
   minIntervalMin: number;
-  qrEventMax: number;
 }
 
 export interface ScanInfo {

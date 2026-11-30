@@ -94,8 +94,6 @@ export const zh = {
   rateLimited: "操作太频繁，请稍后再试。",
   cooldownMsg: "刚刚已经提醒过了，稍安勿躁。",
   eventLimitMsg: "这次提醒的催促次数已用完。",
-  qrEventLimitLabel: "每次事件可被催促次数",
-  qrEventMaxHint: (n: number) => `上限 ${n}（管理员设置）`,
   offMsg: "对方已关闭扫码提醒。",
   unavailableMsg: "二维码无效或已刷新。",
   scanTitle: "提醒取衣",
@@ -242,8 +240,6 @@ export const en: Dict = {
   rateLimited: "Too many actions, try again later.",
   cooldownMsg: "Just reminded — hang tight a few minutes.",
   eventLimitMsg: "Nudge limit for this reminder reached.",
-  qrEventLimitLabel: "Nudges allowed per reminder",
-  qrEventMaxHint: (n: number) => `max ${n} (admin)`,
   offMsg: "They turned QR reminders off.",
   unavailableMsg: "QR code invalid or refreshed.",
   scanTitle: "Laundry reminder",
@@ -318,7 +314,7 @@ export function t(key: keyof Dict): string {
   return typeof v === "function" ? "" : v;
 }
 
-export function tf(key: "repeatFired" | "scanBtn" | "scanDoneMore" | "minutesLater" | "hoursLater" | "greeting" | "qrEventMaxHint", arg: number | string): string {
+export function tf(key: "repeatFired" | "scanBtn" | "scanDoneMore" | "minutesLater" | "hoursLater" | "greeting", arg: number | string): string {
   const fn = dicts[current][key] as (a: never) => string;
   return fn(arg as never);
 }

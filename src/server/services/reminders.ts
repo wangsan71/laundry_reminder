@@ -44,6 +44,20 @@ export function buildNotification(
   return { title, body, tag: `laundry-${r.id}`, url: `${baseUrl}/#/reminder/${r.id}`, timestamp: now() * 1000 };
 }
 
+/** Sent once when a "due" reminder passes the admin grace window and is force-completed. */
+export function buildExpiredNotification(
+  r: Pick<ReminderRow, "id">,
+  lang: Lang,
+  baseUrl: string,
+): PushNotificationPayload {
+  const zh = lang !== "en";
+  const title = zh ? "已逾時自動關閉" : "Auto-closed (overdue)";
+  const body = zh
+    ? "提醒超過寬限期仍未確認取衣，系統已自動關閉。"
+    : "The pickup was not confirmed within the grace period — the reminder was closed automatically.";
+  return { title, body, tag: `laundry-${r.id}`, url: `${baseUrl}/#/reminder/${r.id}`, timestamp: now() * 1000 };
+}
+
 export async function createReminder(
   db: AppDatabase,
   input: { userId: number; kind: ReminderKind; source: ReminderSource; minutes: number; settings: Settings; userLang: Lang },
@@ -89,7 +103,7 @@ export async function countQrNudgesInEvent(db: AppDatabase, userId: number, even
 
 export async function getActiveReminder(db: AppDatabase, userId: number): Promise<ReminderRow | undefined> {
   return db.get<ReminderRow>(
-    "SELECT * FROM reminders WHERE user_id = ? AND status IN ('armed', 'repeating') ORDER BY created_at DESC LIMIT 1",
+    "SELECT * FROM reminders WHERE user_id = ? AND status IN ('armed', 'repeating', 'due') ORDER BY created_at DESC LIMIT 1",
     [userId],
   );
 }
@@ -124,7 +138,7 @@ export async function hasActiveReminder(db: AppDatabase, userId: number): Promis
 
 export async function listActive(db: AppDatabase, userId: number): Promise<ReminderRow[]> {
   return db.all<ReminderRow>(
-    "SELECT * FROM reminders WHERE user_id = ? AND status IN ('armed', 'repeating') ORDER BY next_fire_at ASC",
+    "SELECT * FROM reminders WHERE user_id = ? AND status IN ('armed', 'repeating', 'due') ORDER BY next_fire_at ASC",
     [userId],
   );
 }
@@ -136,6 +150,7 @@ export async function markDone(db: AppDatabase, reminder: ReminderRow): Promise<
 }
 
 export async function snooze(db: AppDatabase, reminder: ReminderRow): Promise<void> {
+  if (reminder.status !== "armed" && reminder.status !== "repeating") return;
   const t = now();
   await db.run("UPDATE reminders SET next_fire_at = ? WHERE id = ? AND user_id = ?", [t + SNOOZE_MIN * 60, reminder.id, reminder.user_id]);
   await db.run("INSERT INTO reminder_events (reminder_id, user_id, type, at) VALUES (?, ?, 'snooze', ?)", [reminder.id, reminder.user_id, t]);

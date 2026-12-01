@@ -92,7 +92,7 @@ async function tabDash(body: HTMLElement): Promise<void> {
       <div class="stat-grid">
         <div class="stat"><div class="num">${s.users.total}</div><div class="lbl">${esc(t("totalUsers"))}</div></div>
         <div class="stat"><div class="num">${s.users.todayNew}/${s.settings.registerDailyLimit === 0 ? "∞" : s.settings.registerDailyLimit}</div><div class="lbl">${esc(t("todayNew"))}</div></div>
-        <div class="stat"><div class="num">${(s.reminders.active.armed ?? 0) + (s.reminders.active.repeating ?? 0)}</div><div class="lbl">${esc(t("activeCount"))}</div></div>
+        <div class="stat"><div class="num">${(s.reminders.active.armed ?? 0) + (s.reminders.active.repeating ?? 0) + (s.reminders.active.due ?? 0)}</div><div class="lbl">${esc(t("activeCount"))}</div></div>
         <div class="stat"><div class="num">${s.push.sent}/${s.push.failed}</div><div class="lbl">${esc(t("pushToday"))}</div></div>
         <div class="stat"><div class="num">${s.push.subscriptions}</div><div class="lbl">${esc(t("subsToday"))}</div></div>
         <div class="stat"><div class="num">${s.quota.apiRequests ?? "—"}</div><div class="lbl">${esc(t("apiToday"))}</div></div>
@@ -179,8 +179,8 @@ async function tabParams(body: HTMLElement): Promise<void> {
   const r = await api.get<Settings>("/api/admin/settings");
   if (!r.ok) return;
   const s = r.data;
-  const field = (key: keyof Settings, label: string) =>
-    `<label>${esc(label)}</label><input type="number" min="0" data-k="${key}" value="${s[key]}" />`;
+  const field = (key: keyof Settings, label: string, min = 0) =>
+    `<label>${esc(label)}</label><input type="number" min="${min}" data-k="${key}" value="${s[key]}" />`;
   body.innerHTML = `
     <div class="card">
       ${field("registerDailyLimit", t("paramDaily"))}
@@ -188,6 +188,7 @@ async function tabParams(body: HTMLElement): Promise<void> {
       ${field("qrEventLimit", t("paramQrEventMax"))}
       ${field("repeatMaxCount", t("paramRepeatMax"))}
       ${field("repeatMaxMinutes", t("paramRepeatDeadline"))}
+      ${field("graceMinutes", t("paramGrace"), 1)}
       <div class="ok-text" id="ok"></div>
       <button class="btn" id="save" style="margin-top:12px">${esc(t("saveParams"))}</button>
     </div>`;

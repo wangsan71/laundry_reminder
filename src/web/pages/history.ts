@@ -3,12 +3,13 @@ import { t } from "../i18n.js";
 import { esc, fmtDateTime, icon } from "../utils.js";
 import type { HistoryItem } from "../../../shared/types.js";
 
-const TYPE_KEY: Record<string, "histCreated" | "histFired" | "histDone" | "histSnooze" | "histStopped"> = {
+const TYPE_KEY: Record<string, "histCreated" | "histFired" | "histDone" | "histSnooze" | "histStopped" | "histExpired"> = {
   created: "histCreated",
   fired: "histFired",
   done: "histDone",
   snooze: "histSnooze",
   stopped: "histStopped",
+  expired: "histExpired",
 };
 
 const TYPE_COLOR: Record<string, string> = {
@@ -17,6 +18,7 @@ const TYPE_COLOR: Record<string, string> = {
   done: "var(--ok)",
   snooze: "var(--granite)",
   stopped: "var(--danger)",
+  expired: "var(--danger)",
 };
 
 export async function renderHistory(app: HTMLElement): Promise<void> {

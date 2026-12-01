@@ -7,6 +7,7 @@ export interface Settings {
   qrEventLimit: number; // admin ceiling for per-event QR nudges
   repeatMaxCount: number;
   repeatMaxMinutes: number;
+  graceMinutes: number; // force-complete a "due" reminder this long after it reached zero
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -15,6 +16,7 @@ export const DEFAULT_SETTINGS: Settings = {
   qrEventLimit: 3,
   repeatMaxCount: 10,
   repeatMaxMinutes: 120,
+  graceMinutes: 30,
 };
 
 const KEY_MAP: Record<keyof Settings, string> = {
@@ -23,6 +25,7 @@ const KEY_MAP: Record<keyof Settings, string> = {
   qrEventLimit: "qr_event_limit_max",
   repeatMaxCount: "repeat_max_count",
   repeatMaxMinutes: "repeat_max_minutes",
+  graceMinutes: "grace_minutes",
 };
 
 export async function getSettings(db: AppDatabase): Promise<Settings> {

@@ -1,7 +1,7 @@
 import { api } from "../api.js";
 import { state } from "../state.js";
 import { t, tf } from "../i18n.js";
-import { esc, errorText, fmtRemaining, icon } from "../utils.js";
+import { esc, errorText, fmtOvertime, fmtRemaining, icon } from "../utils.js";
 import { downloadQrPng } from "./qr.js";
 import { getState } from "../push.js";
 import type { ActiveReminder } from "../../../shared/types.js";
@@ -146,18 +146,24 @@ async function refreshActive(app: HTMLElement): Promise<void> {
     return;
   }
   box.innerHTML = r.data.reminders.map((m) => {
-    const kind = m.kind === "once"
-      ? t("onceFired")
-      : `${t("repeatCard")} · ${tf("repeatFired", m.fireCount + 1)}`;
+    const due = m.status === "due";
+    const kind = due
+      ? t("awaitingPickup")
+      : m.kind === "once"
+        ? t("onceFired")
+        : `${t("repeatCard")} · ${tf("repeatFired", m.fireCount + 1)}`;
+    const sub = due
+      ? esc(fmtOvertime(m.nextFireAt))
+      : `${esc(t("nextFireIn"))} ${esc(fmtRemaining(m.nextFireAt))}${m.source === "qr" ? " · " + esc(t("sourceQr")) : ""}`;
     return `
-      <div class="reminder-item">
+      <div class="reminder-item${due ? " due" : ""}">
         <div class="info">
           <div class="title">${esc(kind)}</div>
-          <div class="sub">${esc(t("nextFireIn"))} ${esc(fmtRemaining(m.nextFireAt))}${m.source === "qr" ? " · " + esc(t("sourceQr")) : ""}</div>
+          <div class="sub">${sub}</div>
         </div>
         <div class="btn-row">
           <button class="btn ok small" data-act="done" data-id="${m.id}">${esc(t("markDone"))}</button>
-          ${m.kind === "once" ? `<button class="btn ghost small" data-act="snooze" data-id="${m.id}">${esc(t("snooze"))}</button>` : ""}
+          ${m.kind === "once" && !due ? `<button class="btn ghost small" data-act="snooze" data-id="${m.id}">${esc(t("snooze"))}</button>` : ""}
         </div>
       </div>`;
   }).join("");

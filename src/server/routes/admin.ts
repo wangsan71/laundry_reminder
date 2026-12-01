@@ -47,7 +47,7 @@ export function adminRoutes(db: AppDatabase, env: Env): Hono {
       [t - 7 * 86400],
     );
     const activeByKind = await db.all<{ status: string; c: number }>(
-      "SELECT status, COUNT(*) AS c FROM reminders WHERE status IN ('armed','repeating') GROUP BY status",
+      "SELECT status, COUNT(*) AS c FROM reminders WHERE status IN ('armed','repeating','due') GROUP BY status",
     );
     const todayCreated = await db.get<{ self: number; qr: number }>(
       `SELECT
@@ -85,7 +85,7 @@ export function adminRoutes(db: AppDatabase, env: Env): Hono {
     const patch: Partial<Settings> = {};
     const numeric = [
       "registerDailyLimit", "registerTotalLimit", "qrEventLimit",
-      "repeatMaxCount", "repeatMaxMinutes",
+      "repeatMaxCount", "repeatMaxMinutes", "graceMinutes",
     ] as (keyof Settings)[];
     for (const k of numeric) {
       const v = body[k];
@@ -96,6 +96,10 @@ export function adminRoutes(db: AppDatabase, env: Env): Hono {
       }
     }
     if (patch.qrEventLimit !== undefined && patch.qrEventLimit < 1) return c.json({ error: "bad_qrEventLimit" }, 400);
+    // No "never force" option: a due reminder must end in the owner's click or the clock.
+    if (patch.graceMinutes !== undefined && (patch.graceMinutes < 1 || patch.graceMinutes > 1440)) {
+      return c.json({ error: "bad_graceMinutes" }, 400);
+    }
     await patchSettings(db, patch);
     return c.json(await getSettings(db));
   });

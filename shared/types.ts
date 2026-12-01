@@ -3,7 +3,8 @@
 export type Lang = "zh-CN" | "en";
 export type ReminderKind = "once" | "repeat";
 export type ReminderSource = "self" | "qr";
-export type ReminderStatus = "armed" | "repeating" | "done" | "stopped";
+// "due" = countdown reached zero, waiting for the owner to confirm pickup.
+export type ReminderStatus = "armed" | "repeating" | "due" | "done" | "stopped" | "expired";
 
 export interface MeResponse {
   username: string;
@@ -33,7 +34,7 @@ export interface ActiveReminder {
 export interface HistoryItem {
   id: number;
   reminderId: number;
-  type: "created" | "fired" | "done" | "snooze" | "stopped";
+  type: "created" | "fired" | "done" | "snooze" | "stopped" | "expired";
   source: ReminderSource;
   kind: ReminderKind;
   at: number;

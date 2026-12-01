@@ -7,6 +7,11 @@ export function fmtRemaining(fireAtSec: number): string {
   return tf("hoursLater", Math.max(1, Math.round(d / 3600)));
 }
 
+/** For "due" (awaiting-pickup) reminders: how long ago the countdown hit zero. */
+export function fmtOvertime(fireAtSec: number): string {
+  return tf("overtimeMinutes", Math.max(0, Math.floor((Math.floor(Date.now() / 1000) - fireAtSec) / 60)));
+}
+
 export function fmtClock(sec: number): string {
   const s = Math.max(0, Math.floor(sec));
   const mm = String(Math.floor(s / 60)).padStart(2, "0");

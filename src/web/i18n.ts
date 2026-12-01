@@ -58,6 +58,7 @@ export const zh = {
   markDone: "已取衣",
   snooze: "延后 10 分钟",
   onceFired: "一次性提醒",
+  awaitingPickup: "待取衣",
   repeatFired: (n: number) => `第 ${n} 次提醒`,
   nextFireIn: "下次提醒",
   historyEmpty: "暂无记录",
@@ -66,6 +67,7 @@ export const zh = {
   histDone: "已取衣",
   histSnooze: "已延后",
   histStopped: "已停止",
+  histExpired: "逾時關閉",
   sourceSelf: "自己设置",
   sourceQr: "扫码触发",
   qrTitle: "我的二维码",
@@ -147,12 +149,14 @@ export const zh = {
   paramQrEventMax: "每次事件催促上限（用户设置天花板）",
   paramRepeatMax: "重复提醒上限（次）",
   paramRepeatDeadline: "重复提醒时长（分钟）",
+  paramGrace: "逾期强制完成宽限（分钟）",
   quotaNote: "API 计数仅供 Node 自架预警；Cloudflare 请以 CF 仪表盘为准。",
   pushFired: "已推送",
   loading: "加载中…",
   timeNow: "刚刚",
   minutesLater: (n: number) => `${n} 分钟后`,
   hoursLater: (n: number) => `${n} 小时后`,
+  overtimeMinutes: (n: number) => `已超时 ${n} 分钟`,
   minuteUnit: "分",
 };
 
@@ -214,6 +218,7 @@ export const en: Dict = {
   markDone: "Picked up",
   snooze: "Snooze 10 min",
   onceFired: "One-time reminder",
+  awaitingPickup: "Awaiting pickup",
   repeatFired: (n: number) => `Reminder #${n}`,
   nextFireIn: "Next",
   historyEmpty: "No history yet",
@@ -222,6 +227,7 @@ export const en: Dict = {
   histDone: "Picked up",
   histSnooze: "Snoozed",
   histStopped: "Stopped",
+  histExpired: "Auto-closed (overdue)",
   sourceSelf: "Self",
   sourceQr: "QR scan",
   qrTitle: "My QR code",
@@ -303,12 +309,14 @@ export const en: Dict = {
   paramQrEventMax: "Per-event nudge cap (user ceiling)",
   paramRepeatMax: "Repeat max times",
   paramRepeatDeadline: "Repeat window (min)",
+  paramGrace: "Auto-close grace (min)",
   quotaNote: "API counter is Node-only; on Cloudflare use the CF dashboard.",
   pushFired: "sent",
   loading: "Loading…",
   timeNow: "just now",
   minutesLater: (n: number) => `in ${n} min`,
   hoursLater: (n: number) => `in ${n} h`,
+  overtimeMinutes: (n: number) => `${n} min overdue`,
   minuteUnit: "min",
 };
 
@@ -334,7 +342,7 @@ export function t(key: keyof Dict): string {
   return typeof v === "function" ? "" : v;
 }
 
-export function tf(key: "repeatFired" | "scanBtn" | "scanDoneMore" | "minutesLater" | "hoursLater" | "greeting" | "cooldownRemain" | "scanCooldownBtn", arg: number | string): string {
+export function tf(key: "repeatFired" | "scanBtn" | "scanDoneMore" | "minutesLater" | "hoursLater" | "overtimeMinutes" | "greeting" | "cooldownRemain" | "scanCooldownBtn", arg: number | string): string {
   const fn = dicts[current][key] as (a: never) => string;
   return fn(arg as never);
 }

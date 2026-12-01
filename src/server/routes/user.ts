@@ -173,7 +173,7 @@ export function userRoutes(db: AppDatabase, env: Env): Hono {
   app.post("/reminders/:id/snooze", async (c) => {
     const u = getUser(c);
     const r = await db.get<ReminderRow>("SELECT * FROM reminders WHERE id = ? AND user_id = ?", [Number(c.req.param("id")), u.id]);
-    if (!r || r.status === "done" || r.status === "stopped") return c.json({ error: "not_found" }, 404);
+    if (!r || (r.status !== "armed" && r.status !== "repeating")) return c.json({ error: "not_found" }, 404);
     await snooze(db, r);
     return c.json({ ok: true });
   });

@@ -7,6 +7,7 @@ import { buildExpiredNotification, buildNotification, createReminder, getActiveR
 import { getSettings, patchSettings } from "../src/server/config.js";
 import { runDueReminders } from "../src/server/scheduler.js";
 import { zh, en } from "../src/web/i18n.js";
+import { extractNextHash, parseScanHash, sanitizeNextHash, shouldOpenQuickForScan } from "../src/web/routing.js";
 
 describe("util", () => {
   it("base64url roundtrip", () => {
@@ -331,5 +332,43 @@ describe("fmtClock", () => {
     expect(fmtClock(3600)).toBe("60:00");
     expect(fmtClock(-5)).toBe("00:00");
     expect(fmtClock(64.8)).toBe("01:04");
+  });
+});
+
+describe("web routing helpers", () => {
+  it("parseScanHash extracts pid and preview flag", () => {
+    expect(parseScanHash("#/scan/abc_123")).toEqual({ pid: "abc_123", preview: false });
+    expect(parseScanHash("#/scan/abc-1?preview=1")).toEqual({ pid: "abc-1", preview: true });
+    expect(parseScanHash("#/scan/abc?preview=0")).toEqual({ pid: "abc", preview: false });
+    expect(parseScanHash("#/home")).toBeNull();
+    expect(parseScanHash("#/scan/bad!id")).toBeNull();
+  });
+
+  it("shouldOpenQuickForScan only opens quick timer for signed-in owner without preview", () => {
+    expect(shouldOpenQuickForScan("pid1", false, "pid1")).toBe(true);
+    expect(shouldOpenQuickForScan("pid1", true, "pid1")).toBe(false);
+    expect(shouldOpenQuickForScan("pid1", false, "pid2")).toBe(false);
+    expect(shouldOpenQuickForScan("pid1", false, null)).toBe(false);
+    expect(shouldOpenQuickForScan("pid1", false, undefined)).toBe(false);
+  });
+
+  it("sanitizeNextHash and extractNextHash allow safe internal hashes and reject unsafe or auth targets", () => {
+    expect(sanitizeNextHash("#/scan/abc")).toBe("#/scan/abc");
+    expect(sanitizeNextHash("#/quick")).toBe("#/quick");
+    expect(sanitizeNextHash("#/home")).toBe("#/home");
+    expect(sanitizeNextHash("https://evil.com")).toBeNull();
+    expect(sanitizeNextHash("//evil.com")).toBeNull();
+    expect(sanitizeNextHash("#//evil.com")).toBeNull();
+    expect(sanitizeNextHash("#/login")).toBeNull();
+    expect(sanitizeNextHash("#/login?next=%23%2Fquick")).toBeNull();
+    expect(sanitizeNextHash("#/register")).toBeNull();
+    expect(sanitizeNextHash("#/reset?token=abc")).toBeNull();
+    expect(sanitizeNextHash("#/admin")).toBeNull();
+    expect(sanitizeNextHash("")).toBeNull();
+    expect(sanitizeNextHash(null)).toBeNull();
+
+    expect(extractNextHash("#/login?next=%23%2Fscan%2Fabc_1")).toBe("#/scan/abc_1");
+    expect(extractNextHash("#/login?next=https%3A%2F%2Fevil.com")).toBeNull();
+    expect(extractNextHash("#/login")).toBeNull();
   });
 });

@@ -8,7 +8,7 @@ export const renderLogin = form("login", false);
 export const renderRegister = form("register", true);
 
 function form(mode: "login" | "register", withExtra: boolean) {
-  return async (app: HTMLElement, go: (hash: string) => void): Promise<void> => {
+  return async (app: HTMLElement, go: (hash: string) => void, next?: string | null): Promise<void> => {
     app.innerHTML = `
       <div class="auth-brand">
         <span class="logo">${icon("washer", 34)}</span>
@@ -66,7 +66,7 @@ function form(mode: "login" | "register", withExtra: boolean) {
           err.textContent = errorText(r.status, code);
           return;
         }
-        await loadMe(go);
+        await loadMe(go, next);
       } catch (ex) {
         err.textContent = String(ex).includes("cancel") ? "" : t("captchaFailed");
       } finally {
@@ -76,11 +76,11 @@ function form(mode: "login" | "register", withExtra: boolean) {
   };
 }
 
-async function loadMe(go: (hash: string) => void): Promise<void> {
+async function loadMe(go: (hash: string) => void, next?: string | null): Promise<void> {
   const r = await api.get("/api/me");
   if (r.ok) {
     state.me = r.data as never;
-    go("#/home");
+    go(next ?? "#/home");
   }
 }
 

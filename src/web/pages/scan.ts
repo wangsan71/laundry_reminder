@@ -32,7 +32,7 @@ function startCountdown(untilSec: number, onTick: (text: string) => void, onDone
   timer = window.setInterval(tick, 1000);
 }
 
-export async function renderScan(app: HTMLElement, pid: string): Promise<void> {
+export async function renderScan(app: HTMLElement, pid: string, opts?: { preview?: boolean }): Promise<void> {
   disposeScan();
   app.innerHTML = `<div class="card scan-page"><p class="muted">${esc(t("loading"))}</p></div>`;
   const r = await api.get<ScanInfo>(`/api/r/${pid}`);
@@ -67,10 +67,17 @@ export async function renderScan(app: HTMLElement, pid: string): Promise<void> {
         <blockquote>${esc(info.message)}</blockquote>
       </div>`);
   }
-  // Acquisition: scanners are potential users — link them to sign-up.
-  const origin = window.location.origin;
-  app.insertAdjacentHTML("beforeend", `
-    <p class="muted scan-promo">${esc(t("scanPromoPre"))}<a href="${origin}/#/register">${esc(t("scanPromoLink"))}</a>${esc(t("scanPromoPost"))}</p>`);
+  if (opts?.preview) {
+    app.insertAdjacentHTML("beforeend", `
+      <p class="muted scan-promo"><a href="#/quick">${esc(t("backToQuick"))}</a></p>`);
+  } else if (!state.me) {
+    // Acquisition: scanners are potential users — link them to sign-up, plus owner login shortcut.
+    const origin = window.location.origin;
+    const nextUrl = `#/login?next=${encodeURIComponent(`#/scan/${pid}`)}`;
+    app.insertAdjacentHTML("beforeend", `
+      <p class="muted scan-promo">${esc(t("scanPromoPre"))}<a href="${origin}/#/register">${esc(t("scanPromoLink"))}</a>${esc(t("scanPromoPost"))}</p>
+      <p class="muted scan-promo scan-owner-login">${esc(t("scanOwnerPre"))}<a href="${nextUrl}">${esc(t("scanOwnerLink"))}</a></p>`);
+  }
   if (disabled) {
     if (inCooldown) {
       const msg = app.querySelector("#msg") as HTMLElement;

@@ -218,8 +218,20 @@ label { display: block; font-size: 13px; color: var(--muted); margin-block: 12px
 .scan-page { text-align: center; padding-block-start: 30px; }
 .scan-promo { text-align: center; margin-block: 14px; }
 .scan-promo a { color: var(--cyan); font-weight: 600; text-decoration: none; word-break: break-all; }
+.scan-owner-login { margin-block-start: 6px; font-size: 12px; }
 .scan-page .nickname { font-size: 22px; font-weight: 700; margin-block: 10px 4px; }
 .scan-page .btn.big { margin-block-start: 26px; }
+
+.quick-page { margin-block-start: 20px; }
+.quick-page .chips { margin-block: 14px; }
+.quick-page .btn.big { margin-block-start: 14px; }
+.quick-actions { display: flex; flex-direction: column; gap: 10px; margin-block-start: 14px; }
+.quick-actions .btn.big { margin-block-start: 0; }
+.quick-footer {
+  display: flex; justify-content: center; align-items: center; gap: 16px; flex-wrap: wrap;
+  margin-block: 14px; font-size: 13px;
+}
+.quick-footer a { color: var(--cyan); font-weight: 600; text-decoration: none; }
 
 .switch-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-block: 10px; }
 .switch { position: relative; width: 52px; height: 30px; flex: none; }

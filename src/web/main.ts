@@ -3,8 +3,10 @@ import { getLang, setLang, t } from "./i18n.js";
 import { state } from "./state.js";
 import { esc } from "./utils.js";
 import { disposeHome, renderHome } from "./pages/home.js";
+import { disposeQuick, renderQuick } from "./pages/quick.js";
 import { renderQr } from "./pages/qr.js";
 import { disposeScan, renderScan } from "./pages/scan.js";
+import { extractNextHash, parseScanHash, shouldOpenQuickForScan } from "./routing.js";
 import { renderHistory } from "./pages/history.js";
 import { renderSettings } from "./pages/settings.js";
 import { renderAdmin } from "./pages/admin.js";
@@ -44,6 +46,7 @@ function isIOS(): boolean {
 
 async function route(): Promise<void> {
   disposeHome();
+  disposeQuick();
   disposeScan();
   const hash = location.hash || "#/";
   app.classList.toggle("admin-wide", hash === "#/admin");
@@ -56,19 +59,33 @@ async function route(): Promise<void> {
     return;
   }
 
-  const scan = m(/^#\/scan\/([\w-]+)$/);
+  const scan = parseScanHash(hash);
   if (scan) {
+    if (shouldOpenQuickForScan(scan.pid, scan.preview, state.me?.publicId)) {
+      history.replaceState(null, "", "#/quick");
+      await renderQuick(app, go, () => void route());
+      return;
+    }
     app.innerHTML = `<div class="card"><p class="muted">${esc(t("loading"))}</p></div>`;
-    await renderScan(app, scan[1]);
+    await renderScan(app, scan.pid, { preview: scan.preview });
     return;
   }
 
-  if (!state.me && hash !== "#/" && !m(/^#\/(login|register|reset)/)) {
+  if (hash === "#/quick") {
+    if (!state.me) {
+      go(`#/login?next=${encodeURIComponent("#/quick")}`);
+      return;
+    }
+    await renderQuick(app, go, () => void route());
+    return;
+  }
+
+  if (!state.me && hash !== "#/" && !m(/^#\/(login|register|reset)(?:\?|$)/)) {
     go("#/login");
     return;
   }
-  if (state.me && m(/^#\/(login|register)/)) {
-    go("#/home");
+  if (state.me && m(/^#\/(login|register)(?:\?|$)/)) {
+    go(extractNextHash(hash) ?? "#/home");
     return;
   }
 
@@ -76,8 +93,8 @@ async function route(): Promise<void> {
   if (hash === "#/" || hash === "#/home") {
     if (!state.me) { go("#/login"); return; }
     page = "home";
-  } else if (hash === "#/login") page = "login";
-  else if (hash === "#/register") page = "register";
+  } else if (m(/^#\/login(?:\?|$)/)) page = "login";
+  else if (m(/^#\/register(?:\?|$)/)) page = "register";
   else if (m(/^#\/reset/)) page = "reset";
   else if (hash === "#/qr") page = "qr";
   else if (hash === "#/history") page = "history";
@@ -93,8 +110,8 @@ async function route(): Promise<void> {
   const el = app.querySelector("#page") as HTMLElement;
 
   switch (page) {
-    case "login": await renderLogin(el, go); break;
-    case "register": await renderRegister(el, go); break;
+    case "login": await renderLogin(el, go, extractNextHash(hash)); break;
+    case "register": await renderRegister(el, go, extractNextHash(hash)); break;
     case "reset": {
       const token = new URLSearchParams(hash.split("?")[1] ?? "").get("token") ?? "";
       await renderReset(el, go, token);
